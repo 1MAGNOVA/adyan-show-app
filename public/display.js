@@ -19,6 +19,16 @@
     lastTurnVal: document.getElementById('lastTurnVal'),
     lastStoppedVal: document.getElementById('lastStoppedVal'),
     picStage: document.getElementById('picStage'),
+    dispP1Name: document.getElementById('dispP1Name'),
+    dispP2Name: document.getElementById('dispP2Name'),
+    dispP1Dial: document.getElementById('dispP1Dial'),
+    dispP2Dial: document.getElementById('dispP2Dial'),
+    dispP1Status: document.getElementById('dispP1Status'),
+    dispP2Status: document.getElementById('dispP2Status'),
+    dispP1Main: document.getElementById('dispP1Main'),
+    dispP1Turn: document.getElementById('dispP1Turn'),
+    dispP2Main: document.getElementById('dispP2Main'),
+    dispP2Turn: document.getElementById('dispP2Turn'),
     mgCard1: document.getElementById('mgCard1'),
     mgCard2: document.getElementById('mgCard2'),
     mgP1Name: document.getElementById('mgP1Name'),
@@ -119,9 +129,15 @@
       `;
     }
 
-    // Merged scores below the divider
+    // Per-player timer circles beside names
     const p1 = state.participants[1];
     const p2 = state.participants[2];
+    els.dispP1Name.textContent = p1.name;
+    els.dispP2Name.textContent = p2.name;
+    updatePlayerDial(1, p1, state);
+    updatePlayerDial(2, p2, state);
+
+    // Merged scores below the divider
     els.mgP1Name.textContent = p1.name;
     els.mgP2Name.textContent = p2.name;
     els.mgP1Score.textContent = p1.score;
@@ -148,11 +164,38 @@
     }
   }
 
+  function updatePlayerDial(id, p, state) {
+    const dial = id === 1 ? els.dispP1Dial : els.dispP2Dial;
+    const statusEl = id === 1 ? els.dispP1Status : els.dispP2Status;
+    const isActive = state.activeParticipant === id && state.isRunning;
+    dial.classList.toggle('active', isActive);
+    dial.classList.toggle('timeup', p.status === 'timeup');
+    let label = '● READY';
+    if (p.status === 'running') label = '● RUNNING';
+    else if (p.status === 'paused') label = '❚❚ PAUSED';
+    else if (p.status === 'stopped') label = '■ STOPPED';
+    else if (p.status === 'timeup') label = '⏰ TIME UP';
+    statusEl.textContent = label;
+    statusEl.className = `dial-status p${id} ${p.status === 'running' ? 'running' : ''}`;
+  }
+
   function updateTimer() {
     if (!currentState) return;
     const id = currentState.activeParticipant || 1;
     const t = computeParticipantLiveTimes(currentState, id, clockOffset);
     els.mgTimer.textContent = formatTime(t.displayMs);
+  }
+
+  function tickLoop() {
+    if (currentState) {
+      const t1 = computeParticipantLiveTimes(currentState, 1, clockOffset);
+      const t2 = computeParticipantLiveTimes(currentState, 2, clockOffset);
+      els.dispP1Main.textContent = formatTime(t1.displayMs);
+      els.dispP1Turn.textContent = `Turn: ${formatTime(t1.turnMs)}`;
+      els.dispP2Main.textContent = formatTime(t2.displayMs);
+      els.dispP2Turn.textContent = `Turn: ${formatTime(t2.turnMs)}`;
+      updateTimer();
+    }
   }
 
   function updateMergedStatus(id, p, state) {
@@ -185,6 +228,6 @@
     }
   });
 
-  setInterval(updateTimer, 40);
-  updateTimer();
+  setInterval(tickLoop, 40);
+  tickLoop();
 })();
