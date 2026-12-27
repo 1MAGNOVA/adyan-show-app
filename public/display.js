@@ -100,7 +100,11 @@
       els.picLabel.textContent = `${pic.folder} — ${pic.name}`;
       if (renderedPicUrl !== pic.url) {
         renderedPicUrl = pic.url;
-        els.picStage.innerHTML = `<img src="${pic.url}" alt="${pic.name}" />`;
+        window.ShowShared.resolvePictureUrl(pic.url).then((resolved) => {
+          if (renderedPicUrl === pic.url && resolved) {
+            els.picStage.innerHTML = `<img src="${resolved}" alt="${pic.name}" />`;
+          }
+        });
       }
     } else {
       renderedPicUrl = null;

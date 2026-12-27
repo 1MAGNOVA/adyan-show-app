@@ -123,18 +123,11 @@
     const files = Array.from(fileList).filter((f) => f.type.startsWith('image/'));
     if (files.length === 0) return;
 
-    const formData = new FormData();
-    const relativePaths = [];
-    files.forEach((f) => {
-      formData.append('files', f);
-      relativePaths.push(f.webkitRelativePath || f.name);
-    });
-    formData.append('relativePaths', JSON.stringify(relativePaths));
-
     try {
-      const res = await fetch('/api/upload', { method: 'POST', body: formData });
-      const data = await res.json();
-      if (!data.ok) alert('Upload failed: ' + (data.error || 'Unknown error'));
+      const data = await socket.uploadFiles(files);
+      if (data && data.ok === false) {
+        alert('Upload failed: ' + (data.error || 'Unknown error'));
+      }
     } catch (err) {
       alert('Upload error: ' + err.message);
     }
@@ -370,7 +363,11 @@
       els.admPicLabel.textContent = `${pic.folder} — ${pic.name}`;
       if (renderedPicUrl !== pic.url) {
         renderedPicUrl = pic.url;
-        els.admPicStage.innerHTML = `<img src="${pic.url}" alt="${pic.name}" />`;
+        window.ShowShared.resolvePictureUrl(pic.url).then((resolved) => {
+          if (renderedPicUrl === pic.url && resolved) {
+            els.admPicStage.innerHTML = `<img src="${resolved}" alt="${pic.name}" />`;
+          }
+        });
       }
     } else {
       renderedPicUrl = null;
@@ -506,11 +503,17 @@
       .map(
         (pic) => `
         <div class="thumb-item ${pic.id === state.currentPictureId ? 'current' : ''} ${pic.shown ? 'shown' : ''}" data-pic-id="${pic.id}" title="${pic.folder} / ${pic.name}">
-          <img src="${pic.url}" alt="${pic.name}" loading="lazy" />
+          <img data-src-url="${pic.url}" alt="${pic.name}" loading="lazy" />
           <div class="thumb-label">${pic.name}</div>
         </div>`
       )
       .join('');
+
+    els.thumbGrid.querySelectorAll('img[data-src-url]').forEach((img) => {
+      window.ShowShared.resolvePictureUrl(img.dataset.srcUrl).then((resolved) => {
+        if (resolved) img.src = resolved;
+      });
+    });
 
     els.thumbGrid.querySelectorAll('[data-pic-id]').forEach((el) => {
       el.addEventListener('click', () => {

@@ -9,17 +9,56 @@ function formatTime(ms) {
   return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}.${String(centis).padStart(2, '0')}`;
 }
 
+async function resolvePictureUrl(url) {
+  if (!url) return '';
+  if (url.startsWith('idb://') && window.ShowLocalEngine) {
+    return window.ShowLocalEngine.getImageUrlFromDB(url.slice(6));
+  }
+  return url;
+}
+
 function createShowSocket(role, { onState, onSound, onConnectionChange }) {
   let ws = null;
+  let localEngine = null;
+  let wsConnectedOnce = false;
+  let fallbackActivated = false;
   let reconnectTimer = null;
   let clockOffset = 0;
 
+  function activateFallback() {
+    if (fallbackActivated || !window.ShowLocalEngine) return;
+    fallbackActivated = true;
+    localEngine = window.ShowLocalEngine.createLocalShowEngine(role, {
+      onState,
+      onSound,
+      onConnectionChange
+    });
+  }
+
   function connect() {
+    if (fallbackActivated) return;
+
+    // On Vercel or static hosts, WebSocket is not supported; fall back quickly if WS fails
     const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     const url = `${proto}//${window.location.host}/ws?role=${encodeURIComponent(role)}`;
-    ws = new WebSocket(url);
+
+    try {
+      ws = new WebSocket(url);
+    } catch (_e) {
+      activateFallback();
+      return;
+    }
+
+    const fallbackTimer = setTimeout(() => {
+      if (!wsConnectedOnce) {
+        try { ws.close(); } catch (_e) {}
+        activateFallback();
+      }
+    }, 1200);
 
     ws.onopen = () => {
+      clearTimeout(fallbackTimer);
+      wsConnectedOnce = true;
       if (onConnectionChange) onConnectionChange(true);
     };
 
@@ -40,13 +79,23 @@ function createShowSocket(role, { onState, onSound, onConnectionChange }) {
     };
 
     ws.onclose = () => {
+      clearTimeout(fallbackTimer);
+      if (!wsConnectedOnce) {
+        activateFallback();
+        return;
+      }
       if (onConnectionChange) onConnectionChange(false);
       clearTimeout(reconnectTimer);
       reconnectTimer = setTimeout(connect, 1200);
     };
 
     ws.onerror = () => {
-      ws.close();
+      if (!wsConnectedOnce) {
+        clearTimeout(fallbackTimer);
+        activateFallback();
+      } else {
+        ws.close();
+      }
     };
   }
 
@@ -54,9 +103,26 @@ function createShowSocket(role, { onState, onSound, onConnectionChange }) {
 
   return {
     sendAction(action, payload = {}) {
-      if (ws && ws.readyState === WebSocket.OPEN) {
+      if (localEngine) {
+        localEngine.sendAction(action, payload);
+      } else if (ws && ws.readyState === WebSocket.OPEN) {
         ws.send(JSON.stringify({ type: 'ACTION', action, payload }));
       }
+    },
+    async uploadFiles(files) {
+      if (localEngine) {
+        await localEngine.uploadFiles(files);
+        return { ok: true };
+      }
+      const formData = new FormData();
+      const relativePaths = [];
+      files.forEach((f) => {
+        formData.append('files', f);
+        relativePaths.push(f.webkitRelativePath || f.name);
+      });
+      formData.append('relativePaths', JSON.stringify(relativePaths));
+      const res = await fetch('/api/upload', { method: 'POST', body: formData });
+      return res.json();
     },
     getClockOffset() {
       return clockOffset;
@@ -185,6 +251,7 @@ function exportHistoryPDF(state) {
 
 window.ShowShared = {
   formatTime,
+  resolvePictureUrl,
   createShowSocket,
   computeParticipantLiveTimes,
   exportHistoryCSV,
