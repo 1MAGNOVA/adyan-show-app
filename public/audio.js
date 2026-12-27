@@ -100,21 +100,26 @@ class ShowAudioEngine {
         }
 
         case 'wrong': {
-          // Classic "Eh-Eh" double buzzer
-          this.playTone(155, 'sawtooth', now, 0.22, 0.55, 130);
-          this.playTone(116, 'square', now, 0.22, 0.35, 100);
-          this.playTone(145, 'sawtooth', now + 0.26, 0.34, 0.6, 110);
-          this.playTone(108, 'square', now + 0.26, 0.34, 0.4, 88);
+          // Dramatic descending fail slide with dissonant stab and low thud
+          this.playTone(440, 'sawtooth', now, 0.14, 0.45);
+          this.playTone(466.16, 'square', now, 0.14, 0.32);
+          this.playTone(349.23, 'sawtooth', now + 0.1, 0.8, 0.55, 82);
+          this.playTone(370, 'square', now + 0.1, 0.8, 0.35, 87);
+          this.playTone(174.61, 'sawtooth', now + 0.1, 0.95, 0.5, 43);
+          this.playTone(98, 'sine', now + 0.1, 1.0, 0.55, 32);
           break;
         }
 
         case 'wrong_loud': {
-          // Loud harsh game show X-buzzer
-          this.masterGain.gain.setValueAtTime(Math.min(2.2, volume * 2.1), now);
-          this.playTone(130, 'sawtooth', now, 0.35, 0.85, 95);
-          this.playTone(138, 'square', now, 0.35, 0.65, 100);
-          this.playTone(98, 'sawtooth', now + 0.32, 0.55, 0.9, 68);
-          this.playTone(104, 'square', now + 0.32, 0.55, 0.75, 72);
+          // Mega dramatic game-show fail: dissonant brass stab, long falling slide, sub-bass boom
+          this.masterGain.gain.setValueAtTime(Math.min(2.4, volume * 2.2), now);
+          this.playTone(440, 'sawtooth', now, 0.18, 0.8);
+          this.playTone(466.16, 'square', now, 0.18, 0.65);
+          this.playTone(349.23, 'sawtooth', now + 0.14, 1.05, 0.85, 60);
+          this.playTone(370, 'square', now + 0.14, 1.05, 0.6, 64);
+          this.playTone(174.61, 'sawtooth', now + 0.14, 1.2, 0.85, 34);
+          this.playTone(90, 'sine', now + 0.14, 1.25, 0.95, 28);
+          this.playTone(65, 'triangle', now + 0.9, 0.5, 0.7, 30);
           break;
         }
 
