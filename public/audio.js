@@ -100,30 +100,36 @@ class ShowAudioEngine {
         }
 
         case 'wrong': {
-          // Classic game-show wrong-answer buzzer: harsh double "BZZZT-BZZZT"
-          const buzzer = (t, dur, mul = 1) => {
-            this.playTone(117, 'sawtooth', now + t, dur, 0.6 * mul);
-            this.playTone(123, 'square', now + t, dur, 0.42 * mul);
-            this.playTone(58.5, 'sawtooth', now + t, dur, 0.38 * mul);
-            this.playTone(234, 'square', now + t, dur, 0.14 * mul);
+          // Urgent danger alarm buzzer: alternating two-tone klaxon (nee-naw)
+          const dangerAlarm = (cycles, toneDur, mul = 1) => {
+            for (let i = 0; i < cycles; i++) {
+              const f = i % 2 === 0 ? 415.3 : 311.13;
+              const t = i * toneDur;
+              const d = toneDur * 0.9;
+              this.playTone(f, 'sawtooth', now + t, d, 0.55 * mul);
+              this.playTone(f * 2, 'square', now + t, d, 0.2 * mul);
+              this.playTone(f / 2, 'sawtooth', now + t, d, 0.34 * mul);
+            }
           };
-          buzzer(0, 0.2, 1);
-          buzzer(0.26, 0.26, 1.08);
+          dangerAlarm(4, 0.16, 1);
           break;
         }
 
         case 'wrong_loud': {
-          // Loud stadium wrong-answer buzzer: long aggressive triple buzz
+          // Loud stadium danger alarm: fast aggressive klaxon + low impact
           this.masterGain.gain.setValueAtTime(Math.min(2.4, volume * 2.2), now);
-          const buzzer = (t, dur, mul = 1) => {
-            this.playTone(117, 'sawtooth', now + t, dur, 0.85 * mul);
-            this.playTone(123, 'square', now + t, dur, 0.65 * mul);
-            this.playTone(58.5, 'sawtooth', now + t, dur, 0.6 * mul);
-            this.playTone(234, 'square', now + t, dur, 0.22 * mul);
+          const dangerAlarm = (cycles, toneDur, mul = 1) => {
+            for (let i = 0; i < cycles; i++) {
+              const f = i % 2 === 0 ? 415.3 : 311.13;
+              const t = i * toneDur;
+              const d = toneDur * 0.9;
+              this.playTone(f, 'sawtooth', now + t, d, 0.85 * mul);
+              this.playTone(f * 2, 'square', now + t, d, 0.32 * mul);
+              this.playTone(f / 2, 'sawtooth', now + t, d, 0.55 * mul);
+            }
           };
-          buzzer(0, 0.24, 1);
-          buzzer(0.3, 0.24, 1.05);
-          buzzer(0.6, 0.42, 1.12);
+          dangerAlarm(6, 0.15, 1.12);
+          this.playTone(70, 'sine', now + 0.72, 0.5, 0.85, 36);
           break;
         }
 
