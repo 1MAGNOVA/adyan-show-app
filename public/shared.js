@@ -38,7 +38,12 @@ function createShowSocket(role, { onState, onSound, onConnectionChange }) {
   function connect() {
     if (fallbackActivated) return;
 
-    // On Vercel or static hosts, WebSocket is not supported; fall back quickly if WS fails
+    if (window.location.hostname.endsWith('.vercel.app') || window.location.search.includes('local=1')) {
+      activateFallback();
+      return;
+    }
+
+    // On static hosts, WebSocket is not supported; fall back quickly if WS fails
     const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     const url = `${proto}//${window.location.host}/ws?role=${encodeURIComponent(role)}`;
 
