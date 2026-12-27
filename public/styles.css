@@ -1601,3 +1601,18 @@ body {
   -webkit-text-stroke: 0.8px currentColor;
   text-shadow: 0 3px 12px rgba(0, 0, 0, 0.35);
 }
+
+/* Merged stage display + live scoreboard */
+.merged-divider {
+  border: 0;
+  height: 4px;
+  width: 100%;
+  margin: 30px 0 22px;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 0 18px rgba(255, 255, 255, 0.35);
+}
+
+.merged-scores .scores-grid {
+  margin-top: 0;
+}
