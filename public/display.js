@@ -1,7 +1,8 @@
 (() => {
-  const { formatTime, createShowSocket } = window.ShowShared;
+  const { formatTime, createShowSocket, computeParticipantLiveTimes } = window.ShowShared;
 
   let currentState = null;
+  let clockOffset = 0;
   let lastCueTimestamp = 0;
   let cueTimer = null;
 
@@ -26,6 +27,9 @@
     mgP2Score: document.getElementById('mgP2Score'),
     mgP1Status: document.getElementById('mgP1Status'),
     mgP2Status: document.getElementById('mgP2Status'),
+    mgTimerLabel: document.getElementById('mgTimerLabel'),
+    mgTimer: document.getElementById('mgTimer'),
+    mgTimerStatus: document.getElementById('mgTimerStatus'),
     fullscreenBtn: document.getElementById('fullscreenBtn')
   };
 
@@ -125,9 +129,30 @@
     updateMergedStatus(1, p1, state);
     updateMergedStatus(2, p2, state);
 
+    const activeId = state.activeParticipant || 1;
+    const active = state.participants[activeId];
+    els.mgTimerLabel.textContent = state.activeParticipant
+      ? `${active.name} · LIVE TIMER`
+      : 'LIVE TIMER';
+    let timerStatus = '● READY';
+    if (active.status === 'running') timerStatus = '● RUNNING';
+    else if (active.status === 'paused') timerStatus = '❚❚ PAUSED';
+    else if (active.status === 'stopped') timerStatus = '■ STOPPED';
+    else if (active.status === 'timeup') timerStatus = '⏰ TIME UP';
+    els.mgTimerStatus.textContent = timerStatus;
+    els.mgTimerStatus.className = `merged-timer-status ${active.status === 'running' ? 'running' : ''} p${activeId}`;
+    updateTimer();
+
     if (state.visualCue) {
       showVisualCue(state.visualCue);
     }
+  }
+
+  function updateTimer() {
+    if (!currentState) return;
+    const id = currentState.activeParticipant || 1;
+    const t = computeParticipantLiveTimes(currentState, id, clockOffset);
+    els.mgTimer.textContent = formatTime(t.displayMs);
   }
 
   function updateMergedStatus(id, p, state) {
@@ -150,12 +175,16 @@
       els.connDot.className = `conn-dot ${online ? '' : 'offline'}`;
       els.connText.textContent = online ? 'Live Sync Connected' : 'Reconnecting...';
     },
-    onState(state) {
+    onState(state, offset) {
       currentState = state;
+      clockOffset = offset || 0;
       renderState(state);
     },
     onSound(msg) {
       window.showAudio.play(msg.soundId, { volume: msg.volume, loud: msg.loud });
     }
   });
+
+  setInterval(updateTimer, 40);
+  updateTimer();
 })();
