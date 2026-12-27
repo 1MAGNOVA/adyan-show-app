@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Adyan Show Admin — Control Dashboard</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="show-header">
+    <div class="brand-row">
+      <div class="brand-icon">⏱</div>
+      <h1 id="admTitle" class="brand-title">ADYAN MYTC STOPWATCH</h1>
+    </div>
+    <div id="admSubtitle" class="brand-subtitle">
+      Admin Control · <span class="kbd-pill">Space</span> / <span class="kbd-pill">Enter</span> switches turn &amp; picture
+    </div>
+
+    <div class="top-controls-row">
+      <button id="openDisplayBtn" class="pill-btn amber-outline" type="button">
+        🖥️ Open Stage Display
+      </button>
+
+      <label class="pill-btn" style="cursor:pointer;">
+        📁 Upload Folder
+        <input id="folderInput" type="file" webkitdirectory directory multiple accept="image/*" hidden />
+      </label>
+
+      <label class="pill-btn" style="cursor:pointer;">
+        🖼️ Upload Pictures
+        <input id="fileInput" type="file" multiple accept="image/*" hidden />
+      </label>
+
+      <div class="segmented" role="group" aria-label="Timer Mode">
+        <button id="modeStopwatchBtn" class="active" type="button">Stopwatch</button>
+        <button id="modeCountdownBtn" type="button">Countdown</button>
+      </div>
+
+      <div id="countdownConfig" style="display:none; align-items:center; gap:6px;">
+        <input id="countdownSecInput" type="number" min="1" max="3600" value="30" class="field-input" style="width:74px; padding:5px 8px;" />
+        <span style="font-size:12px; font-weight:700;">sec</span>
+      </div>
+
+      <button id="soundToggleBtn" class="pill-btn" type="button">🔊 Sound: On</button>
+      <button id="loudToggleBtn" class="pill-btn" type="button">📢 Loud: Off</button>
+
+      <span class="conn-badge">
+        <span id="admConnDot" class="conn-dot offline"></span>
+        <span id="admDisplayCount">0 Displays</span>
+      </span>
+    </div>
+  </header>
+
+  <main class="admin-layout">
+    <!-- LEFT COLUMN: LIVE STAGE CONTROL -->
+    <div>
+      <!-- LAST TIME RECORDED -->
+      <section class="last-recorded-bar" style="margin-top:0;">
+        <div class="last-recorded-left">
+          <div id="admLastAccent" class="last-recorded-accent"></div>
+          <div>
+            <div class="last-recorded-label">LAST TIME RECORDED</div>
+            <div id="admLastMsg" class="last-recorded-msg">Waiting for first turn stop...</div>
+          </div>
+        </div>
+        <div class="last-recorded-times">
+          <div class="time-stat">
+            <div class="time-stat-label">LAST TURN</div>
+            <div id="admLastTurn" class="time-stat-val mono">--:--.--</div>
+          </div>
+          <div class="time-stat">
+            <div class="time-stat-label">STOPPED AT</div>
+            <div id="admLastStopped" class="time-stat-val amber mono">--:--.--</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PICTURE DISPLAY -->
+      <section class="picture-card" id="dropZone">
+        <div class="picture-card-header">
+          <div class="picture-status">
+            <span id="admPicDot" class="status-dot"></span>
+            <span id="admPicLabel">No pictures uploaded yet</span>
+          </div>
+          <div id="admPicCounter" class="counter-pill mono">0 / 0</div>
+        </div>
+        <div id="admPicStage" class="picture-stage">
+          <div class="picture-empty">
+            <div class="picture-empty-icon">🖼️</div>
+            <h3>Upload picture folders or drag &amp; drop them here</h3>
+            <p>Press Space / Enter to switch turn &amp; picture, Pass to keep image, or Next to keep participant.</p>
+            <button id="chooseFolderBtn" class="btn-primary-green" type="button">Choose Picture Folder</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- DUAL STOPWATCH DIALS -->
+      <section class="stage-bottom-grid">
+        <div class="participant-panel">
+          <div class="participant-name-row">
+            <span class="participant-dot p1"></span>
+            <span id="admP1Name" class="participant-name-text">Participant 1</span>
+            <span class="score-badge p1 mono" id="admP1ScoreBadge">0</span>
+          </div>
+          <div class="mini-stats-row">
+            <div class="mini-stat-box">
+              <div class="lbl">LAST</div>
+              <div id="admP1Last" class="val mono">--:--.--</div>
+            </div>
+            <div class="mini-stat-box">
+              <div class="lbl">STOP</div>
+              <div id="admP1Stop" class="val mono">--:--.--</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="admP1Dial" class="timer-dial p1">
+          <div id="admP1Status" class="dial-status p1">● READY</div>
+          <div id="admP1Main" class="dial-main-time mono">00:00.00</div>
+          <div id="admP1Turn" class="dial-sub-time mono">Turn: 00:00.00</div>
+        </div>
+
+        <div id="admP2Dial" class="timer-dial p2">
+          <div id="admP2Status" class="dial-status p2">● READY</div>
+          <div id="admP2Main" class="dial-main-time p2-text mono">00:00.00</div>
+          <div id="admP2Turn" class="dial-sub-time mono">Turn: 00:00.00</div>
+        </div>
+
+        <div class="participant-panel right">
+          <div class="participant-name-row">
+            <span class="participant-dot p2"></span>
+            <span id="admP2Name" class="participant-name-text">Participant 2</span>
+            <span class="score-badge p2 mono" id="admP2ScoreBadge">0</span>
+          </div>
+          <div class="mini-stats-row">
+            <div class="mini-stat-box">
+              <div class="lbl">LAST</div>
+              <div id="admP2Last" class="val mono">--:--.--</div>
+            </div>
+            <div class="mini-stat-box">
+              <div class="lbl">STOP</div>
+              <div id="admP2Stop" class="val mono">--:--.--</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PRIMARY ACTION BUTTONS -->
+      <section class="action-bar">
+        <button id="switchBtn" class="act-btn dark" type="button">
+          ⇄ <span id="switchBtnLabel">Start Participant 1</span> <span class="key-badge">Space / Enter</span>
+        </button>
+        <button id="passBtn" class="act-btn pass" type="button" title="Keep image, switch participant">
+          ▷| Pass <span class="key-badge">Keep Image</span>
+        </button>
+        <button id="nextBtn" class="act-btn next-pic" type="button" title="Keep participant, change picture">
+          ⏭ Next <span class="key-badge">Keep Player</span>
+        </button>
+        <button id="pauseBtn" class="act-btn muted" type="button">
+          ⏸ <span id="pauseBtnLabel">Pause</span> <span class="key-badge">P</span>
+        </button>
+        <button id="resetTimersBtn" class="act-btn light" type="button">
+          ↻ Reset <span class="key-badge">R</span>
+        </button>
+      </section>
+
+      <!-- TURN HISTORY -->
+      <section class="history-bar">
+        <div class="history-header">
+          <button id="toggleHistoryBtn" class="mini-btn" type="button">
+            🕒 Turn History (<span id="historyCount">0</span>) ▾
+          </button>
+          <div style="display:flex; gap:8px;">
+            <button id="exportCsvBtn" class="mini-btn" type="button">CSV</button>
+            <button id="exportPdfBtn" class="mini-btn" type="button">PDF</button>
+          </div>
+        </div>
+        <div id="historyWrap" class="history-table-wrap" style="display:none;">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Action</th>
+                <th>Participant</th>
+                <th>Picture</th>
+                <th>Turn</th>
+                <th>Stopped At</th>
+                <th>Score</th>
+              </tr>
+            </thead>
+            <tbody id="historyBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- RIGHT COLUMN: SCOREBOARD, SOUNDBOARD, FOLDERS, SETTINGS -->
+    <div>
+      <!-- SCOREBOARD & PARTICIPANT EDITOR -->
+      <section class="admin-card">
+        <h2 class="admin-card-title">
+          <span>🏆 Scoreboard &amp; Participants</span>
+          <span style="font-size:11px; font-weight:600; color:#64748b;">Real-time editable</span>
+        </h2>
+        <div class="admin-grid-2">
+          <!-- Participant 1 -->
+          <div class="score-control-box p1">
+            <div class="field-group">
+              <label for="p1NameInput">Participant 1 Name</label>
+              <input id="p1NameInput" class="field-input" type="text" value="Participant 1" />
+            </div>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+              <span class="score-big mono" id="p1ScoreAdmin">0</span>
+              <div style="display:flex; gap:4px;">
+                <button class="mini-btn" data-score-p="1" data-delta="-1">-1</button>
+                <button class="mini-btn" data-score-p="1" data-delta="1">+1</button>
+                <button class="mini-btn" data-score-p="1" data-delta="5">+5</button>
+              </div>
+            </div>
+            <div class="score-btn-row">
+              <button id="p1CorrectBtn" class="mini-btn green" type="button" style="flex:1;">✓ Right</button>
+              <button id="p1WrongBtn" class="mini-btn red" type="button" style="flex:1;">✗ Wrong</button>
+            </div>
+          </div>
+
+          <!-- Participant 2 -->
+          <div class="score-control-box p2">
+            <div class="field-group">
+              <label for="p2NameInput">Participant 2 Name</label>
+              <input id="p2NameInput" class="field-input" type="text" value="Participant 2" />
+            </div>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+              <span class="score-big mono" id="p2ScoreAdmin">0</span>
+              <div style="display:flex; gap:4px;">
+                <button class="mini-btn" data-score-p="2" data-delta="-1">-1</button>
+                <button class="mini-btn" data-score-p="2" data-delta="1">+1</button>
+                <button class="mini-btn" data-score-p="2" data-delta="5">+5</button>
+              </div>
+            </div>
+            <div class="score-btn-row">
+              <button id="p2CorrectBtn" class="mini-btn green" type="button" style="flex:1;">✓ Right</button>
+              <button id="p2WrongBtn" class="mini-btn red" type="button" style="flex:1;">✗ Wrong</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SOUNDBOARD & BUZZERS -->
+      <section class="admin-card">
+        <h2 class="admin-card-title">
+          <span>🔊 Show Soundboard &amp; Buzzers</span>
+          <select id="audioTargetSelect" class="field-input" style="width:auto; padding:4px 8px; font-size:11.5px;">
+            <option value="both">Play: Both</option>
+            <option value="display">Play: Display Only</option>
+            <option value="admin">Play: Admin Only</option>
+          </select>
+        </h2>
+
+        <div class="soundboard-grid">
+          <button class="sound-btn right" data-sound="correct" data-label="CORRECT!">
+            <span>✓ Right Tone</span><span>[1]</span>
+          </button>
+          <button class="sound-btn right-loud" data-sound="correct_loud" data-loud="1" data-label="CORRECT!!">
+            <span>✓ LOUD Right</span><span>[2]</span>
+          </button>
+          <button class="sound-btn wrong" data-sound="wrong" data-label="WRONG!">
+            <span>✗ Wrong Tone</span><span>[3]</span>
+          </button>
+          <button class="sound-btn wrong-loud" data-sound="wrong_loud" data-loud="1" data-label="WRONG!!">
+            <span>✗ LOUD Wrong</span><span>[4]</span>
+          </button>
+          <button class="sound-btn buzzer" data-sound="buzzer" data-label="BUZZER!">
+            <span>🔔 Buzzer</span><span>[5]</span>
+          </button>
+          <button class="sound-btn buzzer-loud" data-sound="buzzer_loud" data-loud="1" data-label="MEGA BUZZER!">
+            <span>📢 LOUD Buzzer</span><span>[6]</span>
+          </button>
+          <button class="sound-btn buzzer-loud" data-sound="horn" data-loud="1" data-label="AIRHORN!">
+            <span>📯 Airhorn</span><span>[7]</span>
+          </button>
+          <button class="sound-btn alarm" data-sound="timeup" data-loud="1" data-label="TIME'S UP!">
+            <span>⏰ Time's Up</span><span>[8]</span>
+          </button>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:10px; margin-top:12px;">
+          <span style="font-size:12px; font-weight:700; color:#475569;">Volume</span>
+          <input id="volumeSlider" type="range" min="10" max="100" value="90" style="flex:1;" />
+          <span id="volumeLabel" class="mono" style="font-size:12px; font-weight:700; width:38px;">90%</span>
+        </div>
+      </section>
+
+      <!-- PICTURE FOLDERS & DECK -->
+      <section class="admin-card">
+        <h2 class="admin-card-title">
+          <span>📁 Survey Picture Folders</span>
+          <div style="display:flex; gap:6px;">
+            <button id="shuffleDeckBtn" class="mini-btn" type="button">🔀 Shuffle</button>
+            <button id="resetDeckBtn" class="mini-btn" type="button">↺ Reset Shown</button>
+            <button id="clearPicsBtn" class="mini-btn red" type="button">🗑 Clear</button>
+          </div>
+        </h2>
+        <div id="folderPills" class="folder-pills"></div>
+        <div id="thumbGrid" class="thumb-grid">
+          <div style="grid-column:1/-1; color:#64748b; font-size:12.5px; padding:12px 0; text-align:center;">
+            No pictures uploaded yet. Use <strong>Upload Folder</strong> above.
+          </div>
+        </div>
+      </section>
+
+      <!-- SHOW SETTINGS -->
+      <section class="admin-card">
+        <h2 class="admin-card-title">
+          <span>⚙️ Editable Show Settings</span>
+          <button id="resetAllBtn" class="mini-btn red" type="button">Reset Full Show</button>
+        </h2>
+        <div class="admin-grid-2">
+          <div class="field-group">
+            <label for="showTitleInput">Show Title</label>
+            <input id="showTitleInput" class="field-input" type="text" value="ADYAN MYTC STOPWATCH" />
+          </div>
+          <div class="field-group">
+            <label for="showSubtitleInput">Subtitle</label>
+            <input id="showSubtitleInput" class="field-input" type="text" value="Dual turn timer · Space / Enter to switch" />
+          </div>
+        </div>
+        <div class="admin-grid-2" style="align-items:center;">
+          <div class="field-group" style="margin-bottom:0;">
+            <label for="pointsPerCorrectInput">Points per Right Answer</label>
+            <input id="pointsPerCorrectInput" class="field-input" type="number" min="1" max="1000" value="1" />
+          </div>
+          <label style="display:flex; align-items:center; gap:8px; font-size:12.5px; font-weight:700; cursor:pointer; margin-top:16px;">
+            <input id="showScoreboardCheck" type="checkbox" checked />
+            Show Scoreboard on Display
+          </label>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="/audio.js"></script>
+  <script src="/shared.js"></script>
+  <script src="/admin.js"></script>
+</body>
+</html>
