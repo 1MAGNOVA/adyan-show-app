@@ -118,7 +118,6 @@
       els.p1Timer.textContent = formatTime(t1.displayMs);
       els.p2Timer.textContent = formatTime(t2.displayMs);
     }
-    requestAnimationFrame(tickLoop);
   }
 
   createShowSocket('scores', {
@@ -133,5 +132,6 @@
     }
   });
 
-  requestAnimationFrame(tickLoop);
+  setInterval(tickLoop, 40);
+  tickLoop();
 })();

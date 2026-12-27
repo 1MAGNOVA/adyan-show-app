@@ -101,6 +101,7 @@
     showTitleInput: document.getElementById('showTitleInput'),
     showSubtitleInput: document.getElementById('showSubtitleInput'),
     pointsPerCorrectInput: document.getElementById('pointsPerCorrectInput'),
+    resetScoresBtn: document.getElementById('resetScoresBtn'),
     showScoreboardCheck: document.getElementById('showScoreboardCheck'),
     resetAllBtn: document.getElementById('resetAllBtn')
   };
@@ -363,7 +364,12 @@
     socket.sendAction('UPDATE_SETTINGS', { showSubtitle: els.showSubtitleInput.value });
   });
   els.pointsPerCorrectInput.addEventListener('change', () => {
-    socket.sendAction('UPDATE_SETTINGS', { pointsPerCorrect: Number(els.pointsPerCorrectInput.value) || 1 });
+    socket.sendAction('UPDATE_SETTINGS', { pointsPerCorrect: Number(els.pointsPerCorrectInput.value) || 5 });
+  });
+  els.resetScoresBtn.addEventListener('click', () => {
+    if (confirm('Reset both scores to 0?')) {
+      socket.sendAction('RESET_SCORES');
+    }
   });
   els.showScoreboardCheck.addEventListener('change', () => {
     socket.sendAction('UPDATE_SETTINGS', { showScoreboardOnDisplay: els.showScoreboardCheck.checked });
@@ -598,8 +604,8 @@
       els.admP2Main.textContent = formatTime(t2.displayMs);
       els.admP2Turn.textContent = `Turn: ${formatTime(t2.turnMs)}`;
     }
-    requestAnimationFrame(tickLoop);
   }
 
-  requestAnimationFrame(tickLoop);
+  setInterval(tickLoop, 40);
+  tickLoop();
 })();

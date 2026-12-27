@@ -189,7 +189,6 @@
       els.p2DialMain.textContent = formatTime(t2.displayMs);
       els.p2DialTurn.textContent = `Turn: ${formatTime(t2.turnMs)}`;
     }
-    requestAnimationFrame(tickLoop);
   }
 
   createShowSocket('display', {
@@ -207,5 +206,6 @@
     }
   });
 
-  requestAnimationFrame(tickLoop);
+  setInterval(tickLoop, 40);
+  tickLoop();
 })();

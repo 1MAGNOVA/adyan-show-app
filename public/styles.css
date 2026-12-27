@@ -405,11 +405,11 @@ html, body {
 .score-badge {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 12px;
+  gap: 8px;
+  padding: 6px 16px;
   border-radius: var(--radius-pill);
   font-weight: 800;
-  font-size: 15px;
+  font-size: 18px;
   background: rgba(255, 255, 255, 0.16);
   border: 1px solid rgba(255, 255, 255, 0.28);
   color: #ffffff;
@@ -717,9 +717,11 @@ html, body {
 .score-control-box.p2 { border-color: #fde68a; background: #fffbeb; }
 
 .score-big {
-  font-size: 28px;
+  font-size: 44px;
   font-weight: 800;
+  line-height: 1;
   color: var(--text-dark);
+  -webkit-text-stroke: 0.8px currentColor;
 }
 
 .score-btn-row {
@@ -1470,24 +1472,26 @@ body {
 }
 
 .score-value {
-  font-size: 68px;
+  font-size: 108px;
   font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.02em;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  -webkit-text-stroke: 1.2px currentColor;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
 }
 
 .score-card.p1 .score-value { color: #8beadf; }
 .score-card.p2 .score-value { color: #f0cc8e; }
 
 .score-value-label {
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 800;
   letter-spacing: 0.14em;
   color: var(--text-muted-dark);
 }
 
 .score-timer {
-  font-size: 38px;
+  font-size: 44px;
   font-weight: 800;
   margin-top: 6px;
   color: #e6edf7;
@@ -1569,6 +1573,31 @@ body {
     grid-template-columns: 1fr;
   }
   .score-value {
-    font-size: 54px;
+    font-size: 78px;
   }
+}
+
+
+/* Larger, bolder score emphasis */
+#p1ScoreWrap,
+#p2ScoreWrap {
+  padding: 8px 20px;
+  gap: 10px;
+}
+
+#p1ScoreWrap > span:first-child,
+#p2ScoreWrap > span:first-child {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+#p1Score,
+#p2Score {
+  font-size: 38px;
+  font-weight: 800;
+  line-height: 1;
+  -webkit-text-stroke: 0.8px currentColor;
+  text-shadow: 0 3px 12px rgba(0, 0, 0, 0.35);
 }

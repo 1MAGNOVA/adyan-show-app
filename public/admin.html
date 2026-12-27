@@ -204,7 +204,10 @@
       <section class="admin-card">
         <h2 class="admin-card-title">
           <span>🏆 Scoreboard &amp; Participants</span>
-          <span style="font-size:11px; font-weight:600; color:var(--text-muted-dark);">Real-time editable</span>
+          <span style="display:flex; align-items:center; gap:8px;">
+            <span style="font-size:11px; font-weight:600; color:var(--text-muted-dark);">Real-time editable</span>
+            <button id="resetScoresBtn" class="mini-btn red" type="button">Reset Scores</button>
+          </span>
         </h2>
         <div class="admin-grid-2">
           <!-- Participant 1 -->
@@ -357,7 +360,7 @@
         <div class="admin-grid-2" style="align-items:center;">
           <div class="field-group" style="margin-bottom:0;">
             <label for="pointsPerCorrectInput">Points per Right Answer</label>
-            <input id="pointsPerCorrectInput" class="field-input" type="number" min="1" max="1000" value="1" />
+            <input id="pointsPerCorrectInput" class="field-input" type="number" min="1" max="1000" value="5" />
           </div>
           <label style="display:flex; align-items:center; gap:8px; font-size:12.5px; font-weight:700; cursor:pointer; margin-top:16px;">
             <input id="showScoreboardCheck" type="checkbox" checked />

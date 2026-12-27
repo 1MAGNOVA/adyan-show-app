@@ -28,7 +28,8 @@
       loudMode: false,
       masterVolume: 0.9,
       audioTarget: 'both',
-      pointsPerCorrect: 1,
+      pointsPerCorrect: 5,
+      scoringVersion: 2,
       showScoreboardOnDisplay: true,
       participants: {
         1: createDefaultParticipant(1, 'Participant 1'),
@@ -57,6 +58,10 @@
     const base = createInitialState();
     if (!saved || typeof saved !== 'object') return base;
     const merged = { ...base, ...saved };
+    if (saved.scoringVersion !== 2 && saved.pointsPerCorrect === 1) {
+      merged.pointsPerCorrect = 5;
+    }
+    merged.scoringVersion = 2;
     merged.participants = {
       1: { ...base.participants[1], ...(saved.participants && saved.participants[1]) },
       2: { ...base.participants[2], ...(saved.participants && saved.participants[2]) }
@@ -340,6 +345,13 @@
         state.visualCue = null;
         break;
       }
+      case 'RESET_SCORES': {
+        for (const id of [1, 2]) {
+          state.participants[id].score = 0;
+        }
+        state.visualCue = null;
+        break;
+      }
       case 'RESET_DECK': {
         getActiveDeck(state).forEach((p) => {
           p.shown = false;
@@ -400,7 +412,7 @@
         const id = Number(payload.participantId || state.activeParticipant || 1);
         const p = state.participants[id];
         if (!p) break;
-        const pts = Number(payload.points ?? state.pointsPerCorrect) || 1;
+        const pts = Number(payload.points ?? state.pointsPerCorrect) || 5;
         p.score += pts;
         setVisualCue(state, 'correct', `CORRECT! +${pts} (${p.name})`, id);
         sounds.push({ soundId: payload.loud ? 'correct_loud' : 'correct', loud: !!payload.loud });

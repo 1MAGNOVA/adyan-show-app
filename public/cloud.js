@@ -302,11 +302,16 @@
 
     channel
       .on('broadcast', { event: 'state' }, ({ payload }) => {
-        if (role === 'admin') return;
-        if (payload) {
+        if (!payload) return;
+        if (role === 'admin') {
+          state = Core.normalizeState(payload);
+          saveCache(state);
           lastPublicState = payload;
-          onState(payload, clockOffset);
+          onState(payload, 0);
+          return;
         }
+        lastPublicState = payload;
+        onState(payload, clockOffset);
       })
       .on('broadcast', { event: 'sound' }, ({ payload }) => {
         handleRemoteSound(payload);
