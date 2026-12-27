@@ -562,7 +562,9 @@
         }
       } else if (msg.type === 'DISPLAY_PING' && role === 'admin') {
         activeDisplays.set(msg.clientId, Date.now());
-        onState(getPublicState(), 0);
+        const pub = getPublicState();
+        onState(pub, 0);
+        channel.postMessage({ type: 'STATE_SYNC', state: pub });
       } else if (msg.type === 'REQUEST_STATE' && role === 'admin') {
         channel.postMessage({ type: 'STATE_SYNC', state: getPublicState() });
       }
@@ -603,6 +605,9 @@
     }
 
     if (onConnectionChange) onConnectionChange(true);
+    if (role === 'admin') {
+      channel.postMessage({ type: 'STATE_SYNC', state: getPublicState() });
+    }
     onState(getPublicState(), 0);
 
     return {

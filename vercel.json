@@ -1,12 +1,5 @@
 {
   "version": 2,
-  "framework": null,
-  "buildCommand": "",
   "outputDirectory": "public",
-  "cleanUrls": true,
-  "rewrites": [
-    { "source": "/", "destination": "/admin.html" },
-    { "source": "/admin", "destination": "/admin.html" },
-    { "source": "/display", "destination": "/display.html" }
-  ]
+  "cleanUrls": true
 }
