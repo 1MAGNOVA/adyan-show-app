@@ -19,26 +19,37 @@ async function resolvePictureUrl(url) {
 
 function createShowSocket(role, { onState, onSound, onConnectionChange }) {
   let ws = null;
-  let localEngine = null;
+  let engine = null;
   let wsConnectedOnce = false;
   let fallbackActivated = false;
   let reconnectTimer = null;
   let clockOffset = 0;
 
+  const handlers = {
+    onState(state, offset) {
+      if (typeof offset === 'number') clockOffset = offset;
+      if (onState) onState(state, offset);
+    },
+    onSound: onSound ? (msg) => onSound(msg) : undefined,
+    onConnectionChange: onConnectionChange ? (online) => onConnectionChange(online) : undefined
+  };
+
   function activateFallback() {
     if (fallbackActivated || !window.ShowLocalEngine) return;
     fallbackActivated = true;
-    localEngine = window.ShowLocalEngine.createLocalShowEngine(role, {
-      onState,
-      onSound,
-      onConnectionChange
-    });
+    engine = window.ShowLocalEngine.createLocalShowEngine(role, handlers);
   }
 
   function connect() {
     if (fallbackActivated) return;
 
-    if (window.location.hostname.endsWith('.vercel.app') || window.location.search.includes('local=1')) {
+    const forceLocal = window.location.search.includes('local=1');
+    if (!forceLocal && window.ShowCloudEngine && window.ShowCloudEngine.isConfigured()) {
+      engine = window.ShowCloudEngine.createCloudShowEngine(role, handlers);
+      return;
+    }
+
+    if (window.location.hostname.endsWith('.vercel.app') || forceLocal) {
       activateFallback();
       return;
     }
@@ -74,7 +85,7 @@ function createShowSocket(role, { onState, onSound, onConnectionChange }) {
           if (msg.state.serverTime) {
             clockOffset = msg.state.serverTime - Date.now();
           }
-          onState(msg.state, clockOffset);
+          if (onState) onState(msg.state, clockOffset);
         } else if (msg.type === 'PLAY_SOUND') {
           if (onSound) onSound(msg);
         }
@@ -108,16 +119,15 @@ function createShowSocket(role, { onState, onSound, onConnectionChange }) {
 
   return {
     sendAction(action, payload = {}) {
-      if (localEngine) {
-        localEngine.sendAction(action, payload);
+      if (engine) {
+        engine.sendAction(action, payload);
       } else if (ws && ws.readyState === WebSocket.OPEN) {
         ws.send(JSON.stringify({ type: 'ACTION', action, payload }));
       }
     },
     async uploadFiles(files) {
-      if (localEngine) {
-        await localEngine.uploadFiles(files);
-        return { ok: true };
+      if (engine) {
+        return await engine.uploadFiles(files);
       }
       const formData = new FormData();
       const relativePaths = [];
@@ -130,6 +140,7 @@ function createShowSocket(role, { onState, onSound, onConnectionChange }) {
       return res.json();
     },
     getClockOffset() {
+      if (engine && typeof engine.getClockOffset === 'function') return engine.getClockOffset();
       return clockOffset;
     }
   };

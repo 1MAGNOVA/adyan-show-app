@@ -43,6 +43,22 @@
     fullscreenBtn: document.getElementById('fullscreenBtn')
   };
 
+  // Live scores QR (bottom-right corner)
+  (function renderDisplayQr() {
+    const target = document.getElementById('displayQr');
+    if (!target || typeof window.qrcode !== 'function') return;
+    try {
+      const qr = window.qrcode(0, 'M');
+      qr.addData(`${window.location.origin}/scores`);
+      qr.make();
+      target.innerHTML = qr.createSvgTag({ cellSize: 3, margin: 1, scalable: true });
+    } catch (_e) {}
+    const widget = document.querySelector('.display-qr-widget');
+    if (widget) {
+      widget.addEventListener('click', () => widget.classList.toggle('collapsed'));
+    }
+  })();
+
   els.enableAudioBtn.addEventListener('click', () => {
     window.showAudio.ensureContext();
     window.showAudio.play('tick', { volume: 0.4 });

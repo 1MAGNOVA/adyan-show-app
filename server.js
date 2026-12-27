@@ -64,6 +64,10 @@ app.get('/display', (_req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'display.html'));
 });
 
+app.get('/scores', (_req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'scores.html'));
+});
+
 // Application State (Single Source of Truth)
 function createDefaultParticipant(id, name) {
   return {

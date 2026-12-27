@@ -21,6 +21,10 @@
         🖥️ Open Stage Display
       </button>
 
+      <button id="openScoresBtn" class="pill-btn amber-outline" type="button">
+        🏆 Open Live Scores
+      </button>
+
       <label class="pill-btn" style="cursor:pointer;">
         📁 Upload Folder
         <input id="folderInput" type="file" webkitdirectory directory multiple accept="image/*" hidden />
@@ -200,7 +204,7 @@
       <section class="admin-card">
         <h2 class="admin-card-title">
           <span>🏆 Scoreboard &amp; Participants</span>
-          <span style="font-size:11px; font-weight:600; color:#64748b;">Real-time editable</span>
+          <span style="font-size:11px; font-weight:600; color:var(--text-muted-dark);">Real-time editable</span>
         </h2>
         <div class="admin-grid-2">
           <!-- Participant 1 -->
@@ -245,6 +249,32 @@
         </div>
       </section>
 
+      <!-- SHARE LINKS & QR -->
+      <section class="admin-card share-card">
+        <h2 class="admin-card-title">
+          <span>🔗 Share &amp; Live Links</span>
+          <span style="font-size:11px; font-weight:600; color:var(--text-muted-dark);">Scan QR or copy link</span>
+        </h2>
+        <div class="share-grid">
+          <div class="share-item">
+            <div id="qrDisplay" class="share-qr"></div>
+            <div class="share-meta">
+              <div class="share-label">Projector Display</div>
+              <input id="displayLinkInput" class="field-input share-link-input" type="text" readonly />
+              <button id="copyDisplayLinkBtn" class="mini-btn" type="button">Copy Display Link</button>
+            </div>
+          </div>
+          <div class="share-item">
+            <div id="qrScores" class="share-qr"></div>
+            <div class="share-meta">
+              <div class="share-label">Public Live Scores</div>
+              <input id="scoresLinkInput" class="field-input share-link-input" type="text" readonly />
+              <button id="copyScoresLinkBtn" class="mini-btn" type="button">Copy Scores Link</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- SOUNDBOARD & BUZZERS -->
       <section class="admin-card">
         <h2 class="admin-card-title">
@@ -284,7 +314,7 @@
         </div>
 
         <div style="display:flex; align-items:center; gap:10px; margin-top:12px;">
-          <span style="font-size:12px; font-weight:700; color:#475569;">Volume</span>
+          <span style="font-size:12px; font-weight:700; color:var(--text-muted-dark);">Volume</span>
           <input id="volumeSlider" type="range" min="10" max="100" value="90" style="flex:1;" />
           <span id="volumeLabel" class="mono" style="font-size:12px; font-weight:700; width:38px;">90%</span>
         </div>
@@ -302,7 +332,7 @@
         </h2>
         <div id="folderPills" class="folder-pills"></div>
         <div id="thumbGrid" class="thumb-grid">
-          <div style="grid-column:1/-1; color:#64748b; font-size:12.5px; padding:12px 0; text-align:center;">
+          <div style="grid-column:1/-1; color:var(--text-muted-dark); font-size:12.5px; padding:12px 0; text-align:center;">
             No pictures uploaded yet. Use <strong>Upload Folder</strong> above.
           </div>
         </div>
@@ -339,7 +369,12 @@
   </main>
 
   <script src="/audio.js"></script>
+  <script src="/qrcode.js"></script>
+  <script src="/supabase.js"></script>
+  <script src="/config.js"></script>
+  <script src="/show-core.js"></script>
   <script src="/engine.js"></script>
+  <script src="/cloud.js"></script>
   <script src="/shared.js"></script>
   <script src="/admin.js"></script>
 </body>

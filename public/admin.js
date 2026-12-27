@@ -16,6 +16,13 @@
     admTitle: document.getElementById('admTitle'),
     admSubtitle: document.getElementById('admSubtitle'),
     openDisplayBtn: document.getElementById('openDisplayBtn'),
+    openScoresBtn: document.getElementById('openScoresBtn'),
+    qrDisplay: document.getElementById('qrDisplay'),
+    qrScores: document.getElementById('qrScores'),
+    displayLinkInput: document.getElementById('displayLinkInput'),
+    scoresLinkInput: document.getElementById('scoresLinkInput'),
+    copyDisplayLinkBtn: document.getElementById('copyDisplayLinkBtn'),
+    copyScoresLinkBtn: document.getElementById('copyScoresLinkBtn'),
     folderInput: document.getElementById('folderInput'),
     fileInput: document.getElementById('fileInput'),
     chooseFolderBtn: document.getElementById('chooseFolderBtn'),
@@ -113,10 +120,69 @@
     }
   });
 
+  // Show setup notice if cloud sync is not configured
+  const cloudReady = !!(window.ShowCloudEngine && window.ShowCloudEngine.isConfigured());
+  if (!cloudReady) {
+    const notice = document.createElement('div');
+    notice.className = 'cloud-notice';
+    notice.innerHTML =
+      '⚠️ <strong>Local-only mode:</strong> cross-device sync, QR links, and shared image uploads need Supabase. ' +
+      'Paste your Project URL + anon key into <code>public/config.js</code> and run <code>supabase-setup.sql</code> in Supabase. ' +
+      'It will still work for two windows in this same browser.';
+    const layout = document.querySelector('.admin-layout');
+    if (layout) layout.parentNode.insertBefore(notice, layout);
+  }
+
   // Open Forward-Facing Display
   els.openDisplayBtn.addEventListener('click', () => {
     window.open('/display', 'AdyanStageDisplay', 'width=1280,height=820');
   });
+
+  els.openScoresBtn.addEventListener('click', () => {
+    window.open('/scores', 'AdyanScoresBoard', 'width=1100,height=900');
+  });
+
+  // Share links + QR codes
+  const displayLink = `${window.location.origin}/display`;
+  const scoresLink = `${window.location.origin}/scores`;
+  els.displayLinkInput.value = displayLink;
+  els.scoresLinkInput.value = scoresLink;
+
+  function renderQr(target, text) {
+    if (!target || !text || typeof window.qrcode !== 'function') return;
+    try {
+      const qr = window.qrcode(0, 'M');
+      qr.addData(text);
+      qr.make();
+      target.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+    } catch (err) {
+      console.warn('QR render failed', err);
+    }
+  }
+
+  renderQr(els.qrDisplay, displayLink);
+  renderQr(els.qrScores, scoresLink);
+
+  async function copyLink(btn, text) {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch (_e) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (_e2) {}
+      document.body.removeChild(ta);
+    }
+    const original = btn.textContent;
+    btn.textContent = '✓ Copied!';
+    setTimeout(() => { btn.textContent = original; }, 1400);
+  }
+
+  els.copyDisplayLinkBtn.addEventListener('click', () => copyLink(els.copyDisplayLinkBtn, displayLink));
+  els.copyScoresLinkBtn.addEventListener('click', () => copyLink(els.copyScoresLinkBtn, scoresLink));
 
   // Upload Files / Folders
   async function uploadFiles(fileList) {
@@ -325,7 +391,8 @@
     els.admSubtitle.innerHTML = `${state.showSubtitle || 'Dual turn timer'} · <span class="kbd-pill">Space</span> / <span class="kbd-pill">Enter</span> switches turn &amp; picture`;
 
     const dispCount = state.clients ? state.clients.displays : 0;
-    els.admDisplayCount.textContent = `${dispCount} Display${dispCount === 1 ? '' : 's'} Connected`;
+    const scoreCount = state.clients && state.clients.scoreboards ? state.clients.scoreboards : 0;
+    els.admDisplayCount.textContent = `${dispCount} Display${dispCount === 1 ? '' : 's'} · ${scoreCount} Scoreboard${scoreCount === 1 ? '' : 's'}`;
 
     els.modeStopwatchBtn.classList.toggle('active', state.mode === 'stopwatch');
     els.modeCountdownBtn.classList.toggle('active', state.mode === 'countdown');
@@ -493,7 +560,7 @@
 
     if (visiblePics.length === 0) {
       els.thumbGrid.innerHTML = `
-        <div style="grid-column:1/-1; color:#64748b; font-size:12.5px; padding:12px 0; text-align:center;">
+        <div style="grid-column:1/-1; color:var(--text-muted-dark); font-size:12.5px; padding:12px 0; text-align:center;">
           No pictures in this folder. Use <strong>Upload Folder</strong> above.
         </div>`;
       return;
