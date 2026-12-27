@@ -47,6 +47,47 @@ class ShowAudioEngine {
     osc.stop(startTime + duration + 0.02);
   }
 
+  playBrass(freq, startTime, duration, peakGain = 0.5, endFreq = null, wah = false) {
+    const osc = this.ctx.createOscillator();
+    const osc2 = this.ctx.createOscillator();
+    const filter = this.ctx.createBiquadFilter();
+    const gain = this.ctx.createGain();
+
+    osc.type = 'sawtooth';
+    osc2.type = 'square';
+    osc.frequency.setValueAtTime(freq, startTime);
+    osc2.frequency.setValueAtTime(freq * 1.004, startTime);
+    if (endFreq !== null) {
+      osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), startTime + duration);
+      osc2.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq * 1.004), startTime + duration);
+    }
+
+    filter.type = 'lowpass';
+    filter.Q.setValueAtTime(2.5, startTime);
+    if (wah) {
+      filter.frequency.setValueAtTime(650, startTime);
+      filter.frequency.linearRampToValueAtTime(2400, startTime + 0.05);
+      filter.frequency.exponentialRampToValueAtTime(650, startTime + duration);
+    } else {
+      filter.frequency.setValueAtTime(2200, startTime);
+      filter.frequency.exponentialRampToValueAtTime(900, startTime + duration);
+    }
+
+    gain.gain.setValueAtTime(0.0001, startTime);
+    gain.gain.linearRampToValueAtTime(peakGain, startTime + 0.025);
+    gain.gain.setValueAtTime(peakGain * 0.85, startTime + duration * 0.75);
+    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+    osc.connect(filter);
+    osc2.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.compressor);
+    osc.start(startTime);
+    osc2.start(startTime);
+    osc.stop(startTime + duration + 0.03);
+    osc2.stop(startTime + duration + 0.03);
+  }
+
   play(soundId, { volume = 0.9, loud = false } = {}) {
     try {
       this.ensureContext();
@@ -100,36 +141,22 @@ class ShowAudioEngine {
         }
 
         case 'wrong': {
-          // Urgent danger alarm buzzer: alternating two-tone klaxon (nee-naw)
-          const dangerAlarm = (cycles, toneDur, mul = 1) => {
-            for (let i = 0; i < cycles; i++) {
-              const f = i % 2 === 0 ? 415.3 : 311.13;
-              const t = i * toneDur;
-              const d = toneDur * 0.9;
-              this.playTone(f, 'sawtooth', now + t, d, 0.55 * mul);
-              this.playTone(f * 2, 'square', now + t, d, 0.2 * mul);
-              this.playTone(f / 2, 'sawtooth', now + t, d, 0.34 * mul);
-            }
-          };
-          dangerAlarm(4, 0.16, 1);
+          // Sad trumpet "wah-wah-wah-waaah" error tone
+          this.playBrass(466.16, now, 0.15, 0.55, null, true);
+          this.playBrass(440, now + 0.17, 0.15, 0.55, null, true);
+          this.playBrass(415.3, now + 0.34, 0.18, 0.58, null, true);
+          this.playBrass(392, now + 0.56, 0.55, 0.65, 311.13, true);
           break;
         }
 
         case 'wrong_loud': {
-          // Loud stadium danger alarm: fast aggressive klaxon + low impact
-          this.masterGain.gain.setValueAtTime(Math.min(2.4, volume * 2.2), now);
-          const dangerAlarm = (cycles, toneDur, mul = 1) => {
-            for (let i = 0; i < cycles; i++) {
-              const f = i % 2 === 0 ? 415.3 : 311.13;
-              const t = i * toneDur;
-              const d = toneDur * 0.9;
-              this.playTone(f, 'sawtooth', now + t, d, 0.85 * mul);
-              this.playTone(f * 2, 'square', now + t, d, 0.32 * mul);
-              this.playTone(f / 2, 'sawtooth', now + t, d, 0.55 * mul);
-            }
-          };
-          dangerAlarm(6, 0.15, 1.12);
-          this.playTone(70, 'sine', now + 0.72, 0.5, 0.85, 36);
+          // Loud stadium sad-trumpet error tone
+          this.masterGain.gain.setValueAtTime(Math.min(2.4, volume * 2.1), now);
+          this.playBrass(466.16, now, 0.16, 0.72, null, true);
+          this.playBrass(440, now + 0.18, 0.16, 0.72, null, true);
+          this.playBrass(415.3, now + 0.36, 0.2, 0.76, null, true);
+          this.playBrass(392, now + 0.6, 0.75, 0.85, 293.66, true);
+          this.playTone(196, 'sawtooth', now + 0.6, 0.75, 0.35, 146.83);
           break;
         }
 
