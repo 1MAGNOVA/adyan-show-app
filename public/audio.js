@@ -100,26 +100,30 @@ class ShowAudioEngine {
         }
 
         case 'wrong': {
-          // Dramatic descending fail slide with dissonant stab and low thud
-          this.playTone(440, 'sawtooth', now, 0.14, 0.45);
-          this.playTone(466.16, 'square', now, 0.14, 0.32);
-          this.playTone(349.23, 'sawtooth', now + 0.1, 0.8, 0.55, 82);
-          this.playTone(370, 'square', now + 0.1, 0.8, 0.35, 87);
-          this.playTone(174.61, 'sawtooth', now + 0.1, 0.95, 0.5, 43);
-          this.playTone(98, 'sine', now + 0.1, 1.0, 0.55, 32);
+          // Classic game-show wrong-answer buzzer: harsh double "BZZZT-BZZZT"
+          const buzzer = (t, dur, mul = 1) => {
+            this.playTone(117, 'sawtooth', now + t, dur, 0.6 * mul);
+            this.playTone(123, 'square', now + t, dur, 0.42 * mul);
+            this.playTone(58.5, 'sawtooth', now + t, dur, 0.38 * mul);
+            this.playTone(234, 'square', now + t, dur, 0.14 * mul);
+          };
+          buzzer(0, 0.2, 1);
+          buzzer(0.26, 0.26, 1.08);
           break;
         }
 
         case 'wrong_loud': {
-          // Mega dramatic game-show fail: dissonant brass stab, long falling slide, sub-bass boom
+          // Loud stadium wrong-answer buzzer: long aggressive triple buzz
           this.masterGain.gain.setValueAtTime(Math.min(2.4, volume * 2.2), now);
-          this.playTone(440, 'sawtooth', now, 0.18, 0.8);
-          this.playTone(466.16, 'square', now, 0.18, 0.65);
-          this.playTone(349.23, 'sawtooth', now + 0.14, 1.05, 0.85, 60);
-          this.playTone(370, 'square', now + 0.14, 1.05, 0.6, 64);
-          this.playTone(174.61, 'sawtooth', now + 0.14, 1.2, 0.85, 34);
-          this.playTone(90, 'sine', now + 0.14, 1.25, 0.95, 28);
-          this.playTone(65, 'triangle', now + 0.9, 0.5, 0.7, 30);
+          const buzzer = (t, dur, mul = 1) => {
+            this.playTone(117, 'sawtooth', now + t, dur, 0.85 * mul);
+            this.playTone(123, 'square', now + t, dur, 0.65 * mul);
+            this.playTone(58.5, 'sawtooth', now + t, dur, 0.6 * mul);
+            this.playTone(234, 'square', now + t, dur, 0.22 * mul);
+          };
+          buzzer(0, 0.24, 1);
+          buzzer(0.3, 0.24, 1.05);
+          buzzer(0.6, 0.42, 1.12);
           break;
         }
 
