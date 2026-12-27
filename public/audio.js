@@ -47,6 +47,36 @@ class ShowAudioEngine {
     osc.stop(startTime + duration + 0.02);
   }
 
+  playBuzz(freq, startTime, duration, peakGain = 0.6) {
+    const filter = this.ctx.createBiquadFilter();
+    const gain = this.ctx.createGain();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(3200, startTime);
+    filter.Q.setValueAtTime(1.2, startTime);
+
+    const layers = [
+      { type: 'sawtooth', mult: 1, gain: peakGain },
+      { type: 'square', mult: 1.013, gain: peakGain * 0.7 },
+      { type: 'sawtooth', mult: 0.5, gain: peakGain * 0.55 },
+      { type: 'square', mult: 2.02, gain: peakGain * 0.18 }
+    ];
+    layers.forEach((layer) => {
+      const osc = this.ctx.createOscillator();
+      osc.type = layer.type;
+      osc.frequency.setValueAtTime(freq * layer.mult, startTime);
+      osc.connect(filter);
+      osc.start(startTime);
+      osc.stop(startTime + duration + 0.05);
+    });
+
+    gain.gain.setValueAtTime(0.0001, startTime);
+    gain.gain.linearRampToValueAtTime(peakGain, startTime + 0.012);
+    gain.gain.setValueAtTime(peakGain, startTime + Math.max(0.02, duration - 0.07));
+    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+    filter.connect(gain);
+    gain.connect(this.compressor);
+  }
+
   playBrass(freq, startTime, duration, peakGain = 0.5, endFreq = null, wah = false) {
     const osc = this.ctx.createOscillator();
     const osc2 = this.ctx.createOscillator();
@@ -141,22 +171,15 @@ class ShowAudioEngine {
         }
 
         case 'wrong': {
-          // Sad trumpet "wah-wah-wah-waaah" error tone
-          this.playBrass(466.16, now, 0.15, 0.55, null, true);
-          this.playBrass(440, now + 0.17, 0.15, 0.55, null, true);
-          this.playBrass(415.3, now + 0.34, 0.18, 0.58, null, true);
-          this.playBrass(392, now + 0.56, 0.55, 0.65, 311.13, true);
+          // Family Feud-style wrong answer buzzer: single loud, flat, harsh electronic buzz
+          this.playBuzz(147, now, 0.72, 0.62);
           break;
         }
 
         case 'wrong_loud': {
-          // Loud stadium sad-trumpet error tone
+          // Same iconic single-hit strike buzzer, bigger and longer
           this.masterGain.gain.setValueAtTime(Math.min(2.4, volume * 2.1), now);
-          this.playBrass(466.16, now, 0.16, 0.72, null, true);
-          this.playBrass(440, now + 0.18, 0.16, 0.72, null, true);
-          this.playBrass(415.3, now + 0.36, 0.2, 0.76, null, true);
-          this.playBrass(392, now + 0.6, 0.75, 0.85, 293.66, true);
-          this.playTone(196, 'sawtooth', now + 0.6, 0.75, 0.35, 146.83);
+          this.playBuzz(139, now, 1.05, 0.85);
           break;
         }
 
