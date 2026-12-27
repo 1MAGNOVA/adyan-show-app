@@ -23,8 +23,6 @@
     picCounter: document.getElementById('picCounter'),
     picStage: document.getElementById('picStage'),
     p1Name: document.getElementById('p1Name'),
-    p1ScoreWrap: document.getElementById('p1ScoreWrap'),
-    p1Score: document.getElementById('p1Score'),
     p1Last: document.getElementById('p1Last'),
     p1Stop: document.getElementById('p1Stop'),
     p1Dial: document.getElementById('p1Dial'),
@@ -32,8 +30,6 @@
     p1DialMain: document.getElementById('p1DialMain'),
     p1DialTurn: document.getElementById('p1DialTurn'),
     p2Name: document.getElementById('p2Name'),
-    p2ScoreWrap: document.getElementById('p2ScoreWrap'),
-    p2Score: document.getElementById('p2Score'),
     p2Last: document.getElementById('p2Last'),
     p2Stop: document.getElementById('p2Stop'),
     p2Dial: document.getElementById('p2Dial'),
@@ -49,9 +45,7 @@
     mgP1Score: document.getElementById('mgP1Score'),
     mgP2Score: document.getElementById('mgP2Score'),
     mgP1Status: document.getElementById('mgP1Status'),
-    mgP2Status: document.getElementById('mgP2Status'),
-    mgTurnCount: document.getElementById('mgTurnCount'),
-    mgHistory: document.getElementById('mgHistory')
+    mgP2Status: document.getElementById('mgP2Status')
   };
 
   // Live scores QR (bottom-right corner)
@@ -152,8 +146,6 @@
 
     els.p1Name.textContent = p1.name;
     els.p2Name.textContent = p2.name;
-    els.p1Score.textContent = p1.score;
-    els.p2Score.textContent = p2.score;
 
     els.p1Last.textContent = formatTime(p1.lastTurnMs);
     els.p1Stop.textContent = formatTime(p1.stoppedAtMs);
@@ -171,23 +163,6 @@
     els.mgP2Score.textContent = p2.score;
     updateMergedStatus(1, p1, state);
     updateMergedStatus(2, p2, state);
-
-    const history = state.turnHistory || [];
-    els.mgTurnCount.textContent = history.length;
-    const rows = history.slice(0, 8);
-    els.mgHistory.innerHTML = rows.length
-      ? rows
-          .map(
-            (h) => `
-          <div class="scores-history-row">
-            <span class="mono scoreboard-turn-num">#${h.turnNumber}</span>
-            <span class="scoreboard-turn-action">${h.action}</span>
-            <span class="scoreboard-turn-name">${h.participantName}</span>
-            <span class="mono scoreboard-turn-time">${formatTime(h.turnMs)}</span>
-          </div>`
-          )
-          .join('')
-      : `<div class="scores-history-empty">No turns recorded yet.</div>`;
 
     if (state.visualCue) {
       showVisualCue(state.visualCue);
