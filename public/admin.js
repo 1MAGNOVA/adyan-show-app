@@ -16,13 +16,9 @@
     admTitle: document.getElementById('admTitle'),
     admSubtitle: document.getElementById('admSubtitle'),
     openDisplayBtn: document.getElementById('openDisplayBtn'),
-    openScoresBtn: document.getElementById('openScoresBtn'),
     qrDisplay: document.getElementById('qrDisplay'),
-    qrScores: document.getElementById('qrScores'),
     displayLinkInput: document.getElementById('displayLinkInput'),
-    scoresLinkInput: document.getElementById('scoresLinkInput'),
     copyDisplayLinkBtn: document.getElementById('copyDisplayLinkBtn'),
-    copyScoresLinkBtn: document.getElementById('copyScoresLinkBtn'),
     folderInput: document.getElementById('folderInput'),
     fileInput: document.getElementById('fileInput'),
     chooseFolderBtn: document.getElementById('chooseFolderBtn'),
@@ -102,7 +98,6 @@
     showSubtitleInput: document.getElementById('showSubtitleInput'),
     pointsPerCorrectInput: document.getElementById('pointsPerCorrectInput'),
     resetScoresBtn: document.getElementById('resetScoresBtn'),
-    showScoreboardCheck: document.getElementById('showScoreboardCheck'),
     resetAllBtn: document.getElementById('resetAllBtn')
   };
 
@@ -139,15 +134,9 @@
     window.open('/display', 'AdyanStageDisplay', 'width=1280,height=820');
   });
 
-  els.openScoresBtn.addEventListener('click', () => {
-    window.open('/scores', 'AdyanScoresBoard', 'width=1100,height=900');
-  });
-
   // Share links + QR codes
   const displayLink = `${window.location.origin}/display`;
-  const scoresLink = `${window.location.origin}/scores`;
   els.displayLinkInput.value = displayLink;
-  els.scoresLinkInput.value = scoresLink;
 
   function renderQr(target, text) {
     if (!target || !text || typeof window.qrcode !== 'function') return;
@@ -162,7 +151,6 @@
   }
 
   renderQr(els.qrDisplay, displayLink);
-  renderQr(els.qrScores, scoresLink);
 
   async function copyLink(btn, text) {
     try {
@@ -183,7 +171,6 @@
   }
 
   els.copyDisplayLinkBtn.addEventListener('click', () => copyLink(els.copyDisplayLinkBtn, displayLink));
-  els.copyScoresLinkBtn.addEventListener('click', () => copyLink(els.copyScoresLinkBtn, scoresLink));
 
   // Upload Files / Folders
   async function uploadFiles(fileList) {
@@ -371,9 +358,6 @@
       socket.sendAction('RESET_SCORES');
     }
   });
-  els.showScoreboardCheck.addEventListener('change', () => {
-    socket.sendAction('UPDATE_SETTINGS', { showScoreboardOnDisplay: els.showScoreboardCheck.checked });
-  });
   els.resetAllBtn.addEventListener('click', () => {
     if (confirm('Reset all timers, scores, turn history, and shown picture status?')) {
       socket.sendAction('RESET_ALL');
@@ -415,7 +399,6 @@
     if (document.activeElement !== els.showTitleInput) els.showTitleInput.value = state.showTitle;
     if (document.activeElement !== els.showSubtitleInput) els.showSubtitleInput.value = state.showSubtitle;
     if (document.activeElement !== els.pointsPerCorrectInput) els.pointsPerCorrectInput.value = state.pointsPerCorrect;
-    els.showScoreboardCheck.checked = state.showScoreboardOnDisplay !== false;
     els.audioTargetSelect.value = state.audioTarget || 'both';
     const pct = Math.round((state.masterVolume ?? 0.9) * 100);
     els.volumeSlider.value = pct;
