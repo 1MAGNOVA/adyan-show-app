@@ -1,8 +1,7 @@
 (() => {
-  const { formatTime, createShowSocket, computeParticipantLiveTimes } = window.ShowShared;
+  const { formatTime, createShowSocket } = window.ShowShared;
 
   let currentState = null;
-  let clockOffset = 0;
   let lastCueTimestamp = 0;
   let cueTimer = null;
 
@@ -18,26 +17,7 @@
     lastMsg: document.getElementById('lastMsg'),
     lastTurnVal: document.getElementById('lastTurnVal'),
     lastStoppedVal: document.getElementById('lastStoppedVal'),
-    picDot: document.getElementById('picDot'),
-    picLabel: document.getElementById('picLabel'),
-    picCounter: document.getElementById('picCounter'),
     picStage: document.getElementById('picStage'),
-    p1Name: document.getElementById('p1Name'),
-    p1Last: document.getElementById('p1Last'),
-    p1Stop: document.getElementById('p1Stop'),
-    p1Dial: document.getElementById('p1Dial'),
-    p1DialStatus: document.getElementById('p1DialStatus'),
-    p1DialMain: document.getElementById('p1DialMain'),
-    p1DialTurn: document.getElementById('p1DialTurn'),
-    p2Name: document.getElementById('p2Name'),
-    p2Last: document.getElementById('p2Last'),
-    p2Stop: document.getElementById('p2Stop'),
-    p2Dial: document.getElementById('p2Dial'),
-    p2DialStatus: document.getElementById('p2DialStatus'),
-    p2DialMain: document.getElementById('p2DialMain'),
-    p2DialTurn: document.getElementById('p2DialTurn'),
-    fullscreenBtn: document.getElementById('fullscreenBtn'),
-    mergedScoreSection: document.getElementById('mergedScoreSection'),
     mgCard1: document.getElementById('mgCard1'),
     mgCard2: document.getElementById('mgCard2'),
     mgP1Name: document.getElementById('mgP1Name'),
@@ -45,7 +25,8 @@
     mgP1Score: document.getElementById('mgP1Score'),
     mgP2Score: document.getElementById('mgP2Score'),
     mgP1Status: document.getElementById('mgP1Status'),
-    mgP2Status: document.getElementById('mgP2Status')
+    mgP2Status: document.getElementById('mgP2Status'),
+    fullscreenBtn: document.getElementById('fullscreenBtn')
   };
 
   // Live scores QR (bottom-right corner)
@@ -114,11 +95,7 @@
 
     // Picture display
     const pic = state.currentPicture;
-    els.picCounter.textContent = `${state.deckShown} / ${state.deckTotal}`;
-
     if (pic) {
-      els.picDot.className = 'status-dot green';
-      els.picLabel.textContent = `${pic.folder} — ${pic.name}`;
       if (renderedPicUrl !== pic.url) {
         renderedPicUrl = pic.url;
         window.ShowShared.resolvePictureUrl(pic.url).then((resolved) => {
@@ -129,8 +106,6 @@
       }
     } else {
       renderedPicUrl = null;
-      els.picDot.className = 'status-dot';
-      els.picLabel.textContent = 'No pictures uploaded yet';
       els.picStage.innerHTML = `
         <div class="picture-empty">
           <div class="picture-empty-icon">🖼️</div>
@@ -140,23 +115,9 @@
       `;
     }
 
-    // Participants & Scores
+    // Merged scores below the divider
     const p1 = state.participants[1];
     const p2 = state.participants[2];
-
-    els.p1Name.textContent = p1.name;
-    els.p2Name.textContent = p2.name;
-
-    els.p1Last.textContent = formatTime(p1.lastTurnMs);
-    els.p1Stop.textContent = formatTime(p1.stoppedAtMs);
-    els.p2Last.textContent = formatTime(p2.lastTurnMs);
-    els.p2Stop.textContent = formatTime(p2.stoppedAtMs);
-
-    // Dial statuses
-    updateDialStatus(1, p1, state);
-    updateDialStatus(2, p2, state);
-
-    // Merged live scoreboard section
     els.mgP1Name.textContent = p1.name;
     els.mgP2Name.textContent = p2.name;
     els.mgP1Score.textContent = p1.score;
@@ -167,24 +128,6 @@
     if (state.visualCue) {
       showVisualCue(state.visualCue);
     }
-  }
-
-  function updateDialStatus(id, p, state) {
-    const dial = id === 1 ? els.p1Dial : els.p2Dial;
-    const statusEl = id === 1 ? els.p1DialStatus : els.p2DialStatus;
-    const isActive = state.activeParticipant === id && state.isRunning;
-
-    dial.classList.toggle('active', isActive);
-    dial.classList.toggle('timeup', p.status === 'timeup');
-
-    let label = '● READY';
-    if (p.status === 'running') label = '● RUNNING';
-    else if (p.status === 'paused') label = '❚❚ PAUSED';
-    else if (p.status === 'stopped') label = '■ STOPPED';
-    else if (p.status === 'timeup') label = '⏰ TIME UP';
-
-    statusEl.textContent = label;
-    statusEl.className = `dial-status p${id} ${p.status === 'running' ? 'running' : ''}`;
   }
 
   function updateMergedStatus(id, p, state) {
@@ -202,32 +145,17 @@
     statusEl.className = `dial-status p${id} ${p.status === 'running' ? 'running' : ''}`;
   }
 
-  function tickLoop() {
-    if (currentState) {
-      const t1 = computeParticipantLiveTimes(currentState, 1, clockOffset);
-      const t2 = computeParticipantLiveTimes(currentState, 2, clockOffset);
-      els.p1DialMain.textContent = formatTime(t1.displayMs);
-      els.p1DialTurn.textContent = `Turn: ${formatTime(t1.turnMs)}`;
-      els.p2DialMain.textContent = formatTime(t2.displayMs);
-      els.p2DialTurn.textContent = `Turn: ${formatTime(t2.turnMs)}`;
-    }
-  }
-
   createShowSocket('display', {
     onConnectionChange(online) {
       els.connDot.className = `conn-dot ${online ? '' : 'offline'}`;
       els.connText.textContent = online ? 'Live Sync Connected' : 'Reconnecting...';
     },
-    onState(state, offset) {
+    onState(state) {
       currentState = state;
-      clockOffset = offset;
       renderState(state);
     },
     onSound(msg) {
       window.showAudio.play(msg.soundId, { volume: msg.volume, loud: msg.loud });
     }
   });
-
-  setInterval(tickLoop, 40);
-  tickLoop();
 })();
