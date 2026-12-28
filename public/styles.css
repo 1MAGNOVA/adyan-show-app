@@ -585,6 +585,29 @@ html, body {
   cursor: not-allowed;
 }
 
+.start-timer-btn {
+  margin-top: 10px;
+  width: 100%;
+  border: none;
+  border-radius: 9px;
+  padding: 9px 12px;
+  font-weight: 800;
+  font-size: 12.5px;
+  cursor: pointer;
+  color: #ffffff;
+  background: linear-gradient(180deg, #d98b21, #b56f15);
+  transition: transform 0.12s ease, opacity 0.12s ease;
+}
+
+.start-timer-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.start-timer-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 .act-btn.pass {
   background: #b48a28;
   color: #ffffff;

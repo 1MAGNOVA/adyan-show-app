@@ -694,9 +694,32 @@ function handleAction(action, payload = {}) {
       const id = Number(payload.participantId || state.activeParticipant || 1);
       const p = state.participants[id];
       if (!p) break;
+      if (state.activeParticipant) commitElapsed();
       setVisualCue('wrong', `WRONG! (${p.name})`, id);
       broadcastSound(payload.loud ? 'wrong_loud' : 'wrong', { loud: !!payload.loud });
       addHistory('Wrong', id, p.currentTurnMs, p.totalElapsedMs);
+      if (state.activeParticipant) {
+        const prevId = state.activeParticipant;
+        const prevP = state.participants[prevId];
+        prevP.lastTurnMs = prevP.currentTurnMs;
+        prevP.stoppedAtMs = prevP.totalElapsedMs;
+        prevP.status = 'paused';
+        const nextId = prevId === 1 ? 2 : 1;
+        const nextP = state.participants[nextId];
+        nextP.currentTurnMs = 0;
+        nextP.status = 'running';
+        state.activeParticipant = nextId;
+        state.isRunning = true;
+        state.lastTickAnchor = Date.now();
+        state.passStreak = 0;
+        state.lastRecorded = {
+          participantId: prevId,
+          participantName: prevP.name,
+          lastTurnMs: prevP.lastTurnMs,
+          stoppedAtMs: prevP.stoppedAtMs,
+          message: `${prevP.name} wrong — paused, ${nextP.name} up`
+        };
+      }
       break;
     }
 

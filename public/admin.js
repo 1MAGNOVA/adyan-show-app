@@ -59,6 +59,8 @@
     admP2Status: document.getElementById('admP2Status'),
     admP2Main: document.getElementById('admP2Main'),
     admP2Turn: document.getElementById('admP2Turn'),
+    startP2TimerBtn: document.getElementById('startP2TimerBtn'),
+    startP2TimerBtnLabel: document.getElementById('startP2TimerBtnLabel'),
 
     switchBtn: document.getElementById('switchBtn'),
     switchBtnLabel: document.getElementById('switchBtnLabel'),
@@ -245,6 +247,7 @@
   // Primary Action Buttons
   els.switchBtn.addEventListener('click', () => socket.sendAction('START_OR_SWITCH'));
   els.startP2Btn.addEventListener('click', () => socket.sendAction('START_PARTICIPANT', { participantId: 2 }));
+  els.startP2TimerBtn.addEventListener('click', () => socket.sendAction('START_PARTICIPANT', { participantId: 2 }));
   els.passBtn.addEventListener('click', () => socket.sendAction('PASS'));
   els.nextBtn.addEventListener('click', () => socket.sendAction('NEXT_IMAGE'));
   els.pauseBtn.addEventListener('click', () => socket.sendAction('PAUSE_RESUME'));
@@ -486,6 +489,11 @@
       state.activeParticipant === 2 && state.isRunning
         ? `${p2.name} Running`
         : `Start ${p2.name}`;
+    els.startP2TimerBtnLabel.textContent =
+      state.activeParticipant === 2 && state.isRunning
+        ? `${p2.name} Running`
+        : `Start ${p2.name} Timer`;
+    els.startP2TimerBtn.disabled = state.activeParticipant === 2 && state.isRunning;
     els.pauseBtnLabel.textContent = state.isRunning ? 'Pause' : (state.activeParticipant ? 'Resume' : 'Pause');
 
     // Folders & Thumbnails
