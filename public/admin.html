@@ -150,6 +150,9 @@
         <button id="switchBtn" class="act-btn dark" type="button">
           ⇄ <span id="switchBtnLabel">Start Participant 1</span> <span class="key-badge">Space / Enter</span>
         </button>
+        <button id="startP2Btn" class="act-btn start-p2" type="button" title="Start Participant 2 separately">
+          ▶ <span id="startP2BtnLabel">Start Participant 2</span>
+        </button>
         <button id="passBtn" class="act-btn pass" type="button" title="First pass keeps image; second pass changes picture">
           ▷| Pass <span class="key-badge">Keep Image · 2× New</span>
         </button>
@@ -202,6 +205,7 @@
           <span>🏆 Scoreboard &amp; Participants</span>
           <span style="display:flex; align-items:center; gap:8px;">
             <span style="font-size:11px; font-weight:600; color:var(--text-muted-dark);">Real-time editable</span>
+            <button id="undoScoreBtn" class="mini-btn" type="button" title="Undo the last score change" disabled>↶ Undo Score</button>
             <button id="resetScoresBtn" class="mini-btn red" type="button">Reset Scores</button>
           </span>
         </h2>

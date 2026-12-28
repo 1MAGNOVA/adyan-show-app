@@ -575,6 +575,16 @@ html, body {
   border: 1px solid rgba(255, 255, 255, 0.22);
 }
 
+.act-btn.start-p2 {
+  background: #d97706;
+  color: #ffffff;
+}
+
+.mini-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
 .act-btn.pass {
   background: #b48a28;
   color: #ffffff;
@@ -1153,6 +1163,10 @@ body {
 .act-btn.dark {
   background: linear-gradient(180deg, #0f766e, #0c5d57);
   border-color: rgba(45, 212, 191, 0.35);
+}
+
+.act-btn.start-p2 {
+  background: linear-gradient(180deg, #d98b21, #b56f15);
 }
 
 .act-btn.pass {

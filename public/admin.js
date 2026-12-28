@@ -62,6 +62,8 @@
 
     switchBtn: document.getElementById('switchBtn'),
     switchBtnLabel: document.getElementById('switchBtnLabel'),
+    startP2Btn: document.getElementById('startP2Btn'),
+    startP2BtnLabel: document.getElementById('startP2BtnLabel'),
     passBtn: document.getElementById('passBtn'),
     nextBtn: document.getElementById('nextBtn'),
     pauseBtn: document.getElementById('pauseBtn'),
@@ -97,6 +99,7 @@
     showTitleInput: document.getElementById('showTitleInput'),
     showSubtitleInput: document.getElementById('showSubtitleInput'),
     pointsPerCorrectInput: document.getElementById('pointsPerCorrectInput'),
+    undoScoreBtn: document.getElementById('undoScoreBtn'),
     resetScoresBtn: document.getElementById('resetScoresBtn'),
     resetAllBtn: document.getElementById('resetAllBtn')
   };
@@ -241,6 +244,7 @@
 
   // Primary Action Buttons
   els.switchBtn.addEventListener('click', () => socket.sendAction('START_OR_SWITCH'));
+  els.startP2Btn.addEventListener('click', () => socket.sendAction('START_PARTICIPANT', { participantId: 2 }));
   els.passBtn.addEventListener('click', () => socket.sendAction('PASS'));
   els.nextBtn.addEventListener('click', () => socket.sendAction('NEXT_IMAGE'));
   els.pauseBtn.addEventListener('click', () => socket.sendAction('PAUSE_RESUME'));
@@ -353,6 +357,9 @@
   els.pointsPerCorrectInput.addEventListener('change', () => {
     socket.sendAction('UPDATE_SETTINGS', { pointsPerCorrect: Number(els.pointsPerCorrectInput.value) || 5 });
   });
+  els.undoScoreBtn.addEventListener('click', () => {
+    socket.sendAction('UNDO_SCORE');
+  });
   els.resetScoresBtn.addEventListener('click', () => {
     if (confirm('Reset both scores to 0?')) {
       socket.sendAction('RESET_SCORES');
@@ -451,6 +458,11 @@
     els.admP2ScoreBadge.textContent = p2.score;
     els.p1ScoreAdmin.textContent = p1.score;
     els.p2ScoreAdmin.textContent = p2.score;
+    const scoreUndoCount = Array.isArray(state.scoreHistory) ? state.scoreHistory.length : 0;
+    els.undoScoreBtn.disabled = scoreUndoCount === 0;
+    els.undoScoreBtn.title = scoreUndoCount
+      ? `Undo the last score change (${scoreUndoCount} available)`
+      : 'No score changes to undo';
 
     if (document.activeElement !== els.p1NameInput) els.p1NameInput.value = p1.name;
     if (document.activeElement !== els.p2NameInput) els.p2NameInput.value = p2.name;
@@ -470,6 +482,10 @@
       const nextP = state.activeParticipant === 1 ? p2 : p1;
       els.switchBtnLabel.textContent = `Switch to ${nextP.name}`;
     }
+    els.startP2BtnLabel.textContent =
+      state.activeParticipant === 2 && state.isRunning
+        ? `${p2.name} Running`
+        : `Start ${p2.name}`;
     els.pauseBtnLabel.textContent = state.isRunning ? 'Pause' : (state.activeParticipant ? 'Resume' : 'Pause');
 
     // Folders & Thumbnails

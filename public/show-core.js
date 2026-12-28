@@ -49,6 +49,7 @@
       activeFolder: 'ALL',
       currentPictureId: null,
       passStreak: 0,
+      scoreHistory: [],
       turnHistory: [],
       turnCounter: 0,
       visualCue: null
@@ -72,6 +73,10 @@
     merged.lastRecorded = { ...base.lastRecorded, ...(saved.lastRecorded || {}) };
     if (!Array.isArray(merged.pictures)) merged.pictures = [];
     if (!Array.isArray(merged.turnHistory)) merged.turnHistory = [];
+    if (!Array.isArray(merged.scoreHistory)) merged.scoreHistory = [];
+    if (merged.scoreHistory.length > 100) {
+      merged.scoreHistory = merged.scoreHistory.slice(-100);
+    }
     delete merged.serverTime;
     delete merged.folders;
     delete merged.currentPicture;
@@ -150,6 +155,15 @@
     state.visualCue = { type, label, participantId, timestamp: Date.now() };
   }
 
+  function pushScoreSnapshot(state) {
+    if (!Array.isArray(state.scoreHistory)) state.scoreHistory = [];
+    state.scoreHistory.push({
+      p1: state.participants[1].score,
+      p2: state.participants[2].score
+    });
+    if (state.scoreHistory.length > 100) state.scoreHistory.shift();
+  }
+
   function addHistory(state, action, participantId, turnMs, stoppedAtMs) {
     state.turnCounter += 1;
     const p = state.participants[participantId];
@@ -224,6 +238,45 @@
           state.lastTickAnchor = now;
           sounds.push({ soundId: 'switch' });
         }
+        break;
+      }
+      case 'START_PARTICIPANT': {
+        const id = Number(payload.participantId);
+        if (id !== 1 && id !== 2) break;
+        const p = state.participants[id];
+        if (state.activeParticipant === id && state.isRunning) break;
+
+        if (!state.currentPictureId) {
+          advancePicture(state);
+        }
+
+        const prevId = state.activeParticipant;
+        if (prevId && prevId !== id) {
+          commitElapsed(state, now);
+          const prevP = state.participants[prevId];
+          prevP.lastTurnMs = prevP.currentTurnMs;
+          prevP.stoppedAtMs = prevP.totalElapsedMs;
+          prevP.status = 'stopped';
+          state.lastRecorded = {
+            participantId: prevId,
+            participantName: prevP.name,
+            lastTurnMs: prevP.lastTurnMs,
+            stoppedAtMs: prevP.stoppedAtMs,
+            message: `${prevP.name} stopped — ${p.name} started`
+          };
+          addHistory(state, 'Switch', prevId, prevP.lastTurnMs, prevP.stoppedAtMs);
+        }
+
+        if (!(prevId === id && p.status === 'paused')) {
+          p.currentTurnMs = 0;
+        }
+        p.status = 'running';
+        state.activeParticipant = id;
+        state.isRunning = true;
+        state.lastTickAnchor = now;
+        state.passStreak = 0;
+        setVisualCue(state, 'next', `${p.name} STARTED`, id);
+        sounds.push({ soundId: 'switch' });
         break;
       }
       case 'PASS': {
@@ -364,6 +417,7 @@
         };
         state.turnHistory = [];
         state.turnCounter = 0;
+        state.scoreHistory = [];
         state.pictures.forEach((p) => {
           p.shown = false;
         });
@@ -373,10 +427,21 @@
         break;
       }
       case 'RESET_SCORES': {
+        if (state.participants[1].score !== 0 || state.participants[2].score !== 0) {
+          pushScoreSnapshot(state);
+        }
         for (const id of [1, 2]) {
           state.participants[id].score = 0;
         }
         state.visualCue = null;
+        break;
+      }
+      case 'UNDO_SCORE': {
+        if (!Array.isArray(state.scoreHistory) || state.scoreHistory.length === 0) break;
+        const snapshot = state.scoreHistory.pop();
+        state.participants[1].score = snapshot.p1;
+        state.participants[2].score = snapshot.p2;
+        setVisualCue(state, 'pass', `SCORES UNDONE · ${state.participants[1].score} - ${state.participants[2].score}`, null);
         break;
       }
       case 'RESET_DECK': {
@@ -433,6 +498,9 @@
         if (id !== 1 && id !== 2) break;
         const p = state.participants[id];
         if (typeof payload.name === 'string') p.name = payload.name.trim() || `Participant ${id}`;
+        const scoreDelta = typeof payload.scoreDelta === 'number' && payload.scoreDelta !== 0;
+        const scoreSet = typeof payload.score === 'number';
+        if (scoreDelta || scoreSet) pushScoreSnapshot(state);
         if (typeof payload.scoreDelta === 'number') p.score = Math.max(0, p.score + payload.scoreDelta);
         if (typeof payload.score === 'number') p.score = Math.max(0, Math.round(payload.score));
         break;
@@ -442,6 +510,7 @@
         const p = state.participants[id];
         if (!p) break;
         const pts = Number(payload.points ?? state.pointsPerCorrect) || 5;
+        pushScoreSnapshot(state);
         p.score += pts;
         setVisualCue(state, 'correct', `CORRECT! +${pts} (${p.name})`, id);
         sounds.push({ soundId: payload.loud ? 'correct_loud' : 'correct', loud: !!payload.loud });
