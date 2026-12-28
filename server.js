@@ -110,6 +110,7 @@ const state = {
   pictures: [], // Array of { id, name, url, folder, shown }
   activeFolder: 'ALL',
   currentPictureId: null,
+  passStreak: 0,
   turnHistory: [],
   turnCounter: 0,
   visualCue: null // { type, label, participantId, timestamp }
@@ -137,6 +138,7 @@ function getNextUnshownPicture() {
 }
 
 function advancePicture() {
+  state.passStreak = 0;
   const deck = getActiveDeck();
   if (deck.length === 0) return null;
 
@@ -343,8 +345,11 @@ function handleAction(action, payload = {}) {
     }
 
     case 'PASS': {
-      // Pass: image REMAINS, switches to the other participant and starts their timer
+      // Pass: keeps image on first pass; second consecutive pass changes the image.
+      const passNumber = (state.passStreak || 0) + 1;
+      const changesImage = passNumber >= 2;
       if (!state.activeParticipant) {
+        state.passStreak = passNumber;
         state.activeParticipant = 1;
         state.isRunning = true;
         state.lastTickAnchor = Date.now();
@@ -359,23 +364,40 @@ function handleAction(action, payload = {}) {
         prevP.stoppedAtMs = prevP.totalElapsedMs;
         prevP.status = 'stopped';
 
+        const nextId = prevId === 1 ? 2 : 1;
+        const nextP = state.participants[nextId];
+
+        let newPic = null;
+        if (changesImage) {
+          newPic = advancePicture();
+          state.passStreak = 0;
+        } else {
+          state.passStreak = passNumber;
+        }
+
         state.lastRecorded = {
           participantId: prevId,
           participantName: prevP.name,
           lastTurnMs: prevP.lastTurnMs,
           stoppedAtMs: prevP.stoppedAtMs,
-          message: `${prevP.name} passed (image kept)`
+          message: changesImage
+            ? `${prevP.name} passed (new image)`
+            : `${prevP.name} passed (image kept)`
         };
         addHistory('Pass', prevId, prevP.lastTurnMs, prevP.stoppedAtMs);
 
-        const nextId = prevId === 1 ? 2 : 1;
-        const nextP = state.participants[nextId];
         nextP.currentTurnMs = 0;
         nextP.status = 'running';
         state.activeParticipant = nextId;
         state.isRunning = true;
         state.lastTickAnchor = Date.now();
-        setVisualCue('pass', `PASSED TO ${nextP.name}`, nextId);
+        setVisualCue(
+          'pass',
+          changesImage
+            ? `PASSED TO ${nextP.name}${newPic ? ` · NEW IMAGE: ${newPic.name}` : ''}`
+            : `PASSED TO ${nextP.name}`,
+          nextId
+        );
         broadcastSound('pass');
       }
       break;
@@ -409,6 +431,7 @@ function handleAction(action, payload = {}) {
       if (deck[prevIdx]) {
         deck[prevIdx].shown = true;
         state.currentPictureId = deck[prevIdx].id;
+        state.passStreak = 0;
       }
       break;
     }
@@ -418,6 +441,7 @@ function handleAction(action, payload = {}) {
       if (target) {
         target.shown = true;
         state.currentPictureId = target.id;
+        state.passStreak = 0;
       }
       break;
     }
@@ -457,6 +481,7 @@ function handleAction(action, payload = {}) {
         message: 'Waiting for first turn stop...'
       };
       state.visualCue = null;
+      state.passStreak = 0;
       break;
     }
 
@@ -480,6 +505,7 @@ function handleAction(action, payload = {}) {
       state.pictures.forEach((p) => { p.shown = false; });
       state.currentPictureId = null;
       state.visualCue = null;
+      state.passStreak = 0;
       break;
     }
 
@@ -487,6 +513,7 @@ function handleAction(action, payload = {}) {
       const deck = getActiveDeck();
       deck.forEach((p) => { p.shown = false; });
       state.currentPictureId = null;
+      state.passStreak = 0;
       break;
     }
 
@@ -501,6 +528,7 @@ function handleAction(action, payload = {}) {
 
     case 'SET_ACTIVE_FOLDER': {
       state.activeFolder = payload.folder || 'ALL';
+      state.passStreak = 0;
       const deck = getActiveDeck();
       if (deck.length > 0 && (!state.currentPictureId || !deck.some((p) => p.id === state.currentPictureId))) {
         const firstUnshown = deck.find((p) => !p.shown) || deck[0];

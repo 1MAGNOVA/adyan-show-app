@@ -48,6 +48,7 @@
       pictures: [],
       activeFolder: 'ALL',
       currentPictureId: null,
+      passStreak: 0,
       turnHistory: [],
       turnCounter: 0,
       visualCue: null
@@ -98,6 +99,7 @@
   }
 
   function advancePicture(state) {
+    state.passStreak = 0;
     const deck = getActiveDeck(state);
     if (deck.length === 0) return null;
 
@@ -225,7 +227,10 @@
         break;
       }
       case 'PASS': {
+        const passNumber = (state.passStreak || 0) + 1;
+        const changesImage = passNumber >= 2;
         if (!state.activeParticipant) {
+          state.passStreak = passNumber;
           state.activeParticipant = 1;
           state.isRunning = true;
           state.lastTickAnchor = now;
@@ -239,22 +244,41 @@
           prevP.lastTurnMs = prevP.currentTurnMs;
           prevP.stoppedAtMs = prevP.totalElapsedMs;
           prevP.status = 'stopped';
+          const nextId = prevId === 1 ? 2 : 1;
+          const nextP = state.participants[nextId];
+
+          let newPic = null;
+          if (changesImage) {
+            newPic = advancePicture(state);
+            state.passStreak = 0;
+          } else {
+            state.passStreak = passNumber;
+          }
+
           state.lastRecorded = {
             participantId: prevId,
             participantName: prevP.name,
             lastTurnMs: prevP.lastTurnMs,
             stoppedAtMs: prevP.stoppedAtMs,
-            message: `${prevP.name} passed (image kept)`
+            message: changesImage
+              ? `${prevP.name} passed (new image)`
+              : `${prevP.name} passed (image kept)`
           };
           addHistory(state, 'Pass', prevId, prevP.lastTurnMs, prevP.stoppedAtMs);
-          const nextId = prevId === 1 ? 2 : 1;
-          const nextP = state.participants[nextId];
+
           nextP.currentTurnMs = 0;
           nextP.status = 'running';
           state.activeParticipant = nextId;
           state.isRunning = true;
           state.lastTickAnchor = now;
-          setVisualCue(state, 'pass', `PASSED TO ${nextP.name}`, nextId);
+          setVisualCue(
+            state,
+            'pass',
+            changesImage
+              ? `PASSED TO ${nextP.name}${newPic ? ` · NEW IMAGE: ${newPic.name}` : ''}`
+              : `PASSED TO ${nextP.name}`,
+            nextId
+          );
           sounds.push({ soundId: 'pass' });
         }
         break;
@@ -282,6 +306,7 @@
         if (target) {
           target.shown = true;
           state.currentPictureId = target.id;
+          state.passStreak = 0;
         }
         break;
       }
@@ -319,6 +344,7 @@
           message: 'Waiting for first turn stop...'
         };
         state.visualCue = null;
+        state.passStreak = 0;
         break;
       }
       case 'RESET_ALL': {
@@ -343,6 +369,7 @@
         });
         state.currentPictureId = null;
         state.visualCue = null;
+        state.passStreak = 0;
         break;
       }
       case 'RESET_SCORES': {
@@ -357,6 +384,7 @@
           p.shown = false;
         });
         state.currentPictureId = null;
+        state.passStreak = 0;
         break;
       }
       case 'SHUFFLE_DECK': {
@@ -368,6 +396,7 @@
       }
       case 'SET_ACTIVE_FOLDER': {
         state.activeFolder = payload.folder || 'ALL';
+        state.passStreak = 0;
         const deck = getActiveDeck(state);
         if (deck.length > 0 && (!state.currentPictureId || !deck.some((p) => p.id === state.currentPictureId))) {
           const firstUnshown = deck.find((p) => !p.shown) || deck[0];
